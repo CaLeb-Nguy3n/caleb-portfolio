@@ -4,7 +4,7 @@
 - **Artifact type:** Personal Developer Portfolio / Editorial Identity Site (`Portfolio / brand site`)
 - **Subject:** CaLeb Nguy3N — Student & Fullstack Developer based in Vietnam (`UTC+7`). Outgoing, enthusiastic, loves helping people solve technical problems. Active open-source **contributor** to **`neyuki-lang/neyuki`** (`https://github.com/neyuki-lang/neyuki`), a Luau-inspired programming language written in Rust.
 - **Verified identities & links:**
-  - Email: `calebnguyen.109@gmail.com`
+  - Email: `calebnguyen_contact@exeguard.click`
   - GitHub profile: `https://github.com/CaLeb-Nguy3n`
   - Contributed repo: `https://github.com/neyuki-lang/neyuki` (`https://neyuki.cc/`)
 - **Real data boundary:** Strictly verified user inputs and live GitHub REST API responses — CaLeb Nguy3N is explicitly represented as a **Contributor** (never creator/author) of Neyuki.

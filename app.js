@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const EMAIL = "calebnguyen.109@gmail.com";
+  const EMAIL = "calebnguyen_contact@exeguard.click";
   const GH_REPO = "neyuki-lang/neyuki";
   const GH_USER = "CaLeb-Nguy3n";
   const GH_CACHE_KEY = "cn-neyuki-gh-v1";
