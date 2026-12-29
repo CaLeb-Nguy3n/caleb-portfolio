@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>CaLeb Nguy3N — Fullstack Developer</title>
+    <meta
+      name="description"
+      content="CaLeb Nguy3N — Student & Fullstack Developer in Vietnam, contributing code to the Neyuki programming language."
+    />
+    <meta name="theme-color" content="#0a0e13" id="meta-theme-color" />
+    <meta name="color-scheme" content="dark light" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://api.github.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,wght@0,9..144,50,400..600;1,9..144,50,400..500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("cn-theme");
+          var theme = saved === "light" || saved === "dark" ? saved : "dark";
+          document.documentElement.setAttribute("data-theme", theme);
+          var meta = document.getElementById("meta-theme-color");
+          if (meta) {
+            meta.setAttribute("content", theme === "light" ? "#f6f9fc" : "#0a0e13");
+          }
+          if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            document.documentElement.classList.add("has-motion");
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <!-- Translucent Magazine Folio Header -->
+    <header class="folio-bar" aria-label="Site navigation and utilities">
+      <div class="folio-inner">
+        <a class="folio-brand" href="#cover" translate="no">
+          <span class="folio-diamond" aria-hidden="true"></span>
+          <span>CaLeb Nguy3N</span>
+        </a>
+
+        <nav class="folio-nav" aria-label="Primary sections">
+          <a href="#story">Story</a>
+          <a href="#neyuki">Neyuki</a>
+          <a href="#craft">Stack</a>
+          <a href="#contact">Contact</a>
+        </nav>
+
+        <div class="folio-controls">
+          <div class="clock-pill" aria-label="Current local time in Vietnam">
+            <span class="clock-loc">VN</span>
+            <time id="vn-clock" class="clock-val" datetime="">--:--:--</time>
+          </div>
+
+          <button
+            type="button"
+            class="ctrl-btn"
+            id="open-command"
+            aria-label="Open command palette"
+            aria-haspopup="dialog"
+            aria-controls="command-dialog"
+          >
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path
+                d="M7.25 12.5a5.25 5.25 0 1 0 0-10.5 5.25 5.25 0 0 0 0 10.5ZM14 14l-2.85-2.85"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <kbd id="cmd-kbd" class="ctrl-kbd" translate="no">⌘&nbsp;K</kbd>
+          </button>
+
+          <button
+            type="button"
+            class="ctrl-btn"
+            id="theme-toggle"
+            aria-label="Switch to light mode"
+            aria-pressed="false"
+          >
+            <svg class="icon-sun" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="8" cy="8" r="2.75" stroke="currentColor" stroke-width="1.5" />
+              <path
+                d="M8 1.5v1.4M8 13.1v1.4M1.5 8h1.4M13.1 8h1.4M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
+            </svg>
+            <svg class="icon-moon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path
+                d="M13.2 9.95A5.5 5.5 0 0 1 6.05 2.8a5.5 5.5 0 1 0 7.15 7.15Z"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="magazine">
+      <!-- SPREAD 1: ASYMMETRIC MAGAZINE COVER -->
+      <section id="cover" class="cover-spread" aria-labelledby="masthead-name">
+        <div class="cover-meta-strip">
+          <span class="meta-label">Fullstack Developer &amp; Student</span>
+          <span class="meta-sep" aria-hidden="true">/</span>
+          <span class="meta-label">Vietnam · UTC+7</span>
+          <span class="meta-sep" aria-hidden="true">/</span>
+          <span class="meta-label">
+            Contributing to
+            <a class="meta-link" href="https://github.com/neyuki-lang/neyuki" target="_blank" rel="noopener noreferrer" translate="no">neyuki-lang/neyuki</a>
+          </span>
+        </div>
+
+        <div class="cover-grid">
+          <div class="cover-editorial">
+            <h1 id="masthead-name" class="masthead" translate="no">
+              <span class="masthead-line">CaLeb</span>
+              <span class="masthead-line masthead-indent">Nguy3N</span>
+            </h1>
+
+            <p class="cover-deck">
+              Outgoing fullstack developer based in Vietnam. Enthusiastic about helping people
+              untangle tricky technical problems and contributing code to
+              <strong translate="no">Neyuki</strong>.
+            </p>
+
+            <div class="cover-actions">
+              <a class="btn btn-primary" href="mailto:calebnguyen.109@gmail.com">
+                <span>Start a Conversation</span>
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </a>
+
+              <a
+                class="btn btn-ghost"
+                href="https://github.com/CaLeb-Nguy3n"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path
+                    d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+                  />
+                </svg>
+                <span translate="no">GitHub</span>
+              </a>
+
+              <button
+                type="button"
+                class="btn btn-ghost copy-trigger"
+                id="copy-email-hero"
+                data-email="calebnguyen.109@gmail.com"
+              >
+                <svg class="icon-copy" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.5" />
+                  <path
+                    d="M3.5 10.5H3a1.5 1.5 0 0 1-1.5-1.5V3A1.5 1.5 0 0 1 3 1.5h6A1.5 1.5 0 0 1 10.5 3v.5"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                  />
+                </svg>
+                <svg class="icon-check" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="m3.5 8.5 3 3 6-6.5"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <span class="copy-label">Copy Email</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Centerpiece Gallery Art Plate -->
+          <figure class="art-stage">
+            <div class="crop-mark crop-tl" aria-hidden="true"></div>
+            <div class="crop-mark crop-tr" aria-hidden="true"></div>
+            <div class="crop-mark crop-bl" aria-hidden="true"></div>
+            <div class="crop-mark crop-br" aria-hidden="true"></div>
+
+            <button
+              type="button"
+              class="art-plate spotlight-card"
+              id="open-avatar"
+              aria-label="Inspect full resolution CaLeb Nguy3N spider-lily artwork"
+              aria-haspopup="dialog"
+              aria-controls="avatar-dialog"
+            >
+              <img
+                src="assets/avatar.jpg"
+                alt="CaLeb Nguy3N glacial blue spider-lily emblem artwork"
+                width="1254"
+                height="1254"
+                fetchpriority="high"
+                decoding="async"
+              />
+              <span class="art-sheen" aria-hidden="true"></span>
+              <span class="art-expand-badge" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                  <path
+                    d="M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5 9.25 6.75M2.5 13.5l4.25-4.25"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <span>Inspect</span>
+              </span>
+            </button>
+
+            <figcaption class="art-caption">
+              <span translate="no">Fig. — CaLeb Nguy3N</span>
+              <span>Glacial Lycoris Plate</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- SPREAD 2: EDITORIAL PROFILE & PULL QUOTE -->
+      <section id="story" class="spread story-spread reveal" aria-labelledby="heading-story">
+        <div class="spread-header">
+          <h2 id="heading-story" class="spread-kicker">Profile</h2>
+          <span class="spread-sub">Student · Fullstack Developer · Vietnam</span>
+        </div>
+
+        <div class="story-grid">
+          <blockquote class="pull-quote">
+            “Always glad to jump in, talk through hard ideas, and contribute code that makes
+            software sharper and more reliable.”
+          </blockquote>
+
+          <div class="editorial-copy">
+            <p class="drop-cap">
+              I’m a student and fullstack developer living in Vietnam (UTC+7). I’m naturally
+              outgoing, bring real energy to the projects I care about, and genuinely love helping
+              other people figure things out, whether that’s debugging a stubborn stack trace or
+              bouncing around architecture ideas.
+            </p>
+            <p>
+              Right now, a big part of my curiosity goes into contributing to
+              <strong translate="no">Neyuki</strong>, a Luau-inspired programming language built
+              in Rust. Between classes and fullstack work, I enjoy diving into compiler internals,
+              runtime reliability, and developer tooling alongside the project’s maintainers.
+            </p>
+
+            <dl class="quick-facts">
+              <div class="fact-item">
+                <dt>Role</dt>
+                <dd>Student &amp; Fullstack Developer</dd>
+              </div>
+              <div class="fact-item">
+                <dt>Base</dt>
+                <dd>Vietnam (UTC+7)</dd>
+              </div>
+              <div class="fact-item">
+                <dt>GitHub</dt>
+                <dd>
+                  <a class="inline-link" href="https://github.com/CaLeb-Nguy3n" target="_blank" rel="noopener noreferrer" translate="no">@CaLeb-Nguy3n</a>
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- SPREAD 3: LIVE GITHUB OPEN-SOURCE FEATURE — NEYUKI -->
+      <section id="neyuki" class="spread neyuki-spread reveal" aria-labelledby="heading-neyuki">
+        <div class="neyuki-plate spotlight-card">
+          <div class="neyuki-top">
+            <div class="neyuki-top-left">
+              <span class="neyuki-tag">Open-Source Contribution</span>
+              <span class="neyuki-status">Contributor</span>
+            </div>
+
+            <div class="repo-live-controls">
+              <span id="gh-sync-status" class="gh-sync-status" aria-live="polite">Connecting to GitHub…</span>
+              <button
+                type="button"
+                class="ctrl-btn gh-refresh-btn"
+                id="gh-refresh"
+                aria-label="Refresh GitHub activity for neyuki-lang/neyuki"
+              >
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="M13.5 8a5.5 5.5 0 1 1-1.35-3.6M13.5 2.75v2.75h-2.75"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <span>Refresh</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="neyuki-grid">
+            <div class="neyuki-main">
+              <h2 id="heading-neyuki" class="neyuki-title" translate="no">Neyuki</h2>
+              <p class="neyuki-subtitle">
+                <a class="inline-link" href="https://github.com/neyuki-lang/neyuki" target="_blank" rel="noopener noreferrer" translate="no">neyuki-lang/neyuki</a>
+                <span aria-hidden="true">·</span>
+                <a class="inline-link" href="https://neyuki.cc/" target="_blank" rel="noopener noreferrer" translate="no">neyuki.cc</a>
+              </p>
+              <p id="gh-repo-desc" class="neyuki-body">
+                A Luau-inspired language with real integers and built-in bigint. Files, HTTP and
+                crypto built in; UI, SQL, GPU, web views and automation as official
+                <span translate="no">@nyk</span> packages. I contribute code and fixes to the
+                repository as an active contributor.
+              </p>
+
+              <div class="neyuki-actions">
+                <a
+                  class="btn btn-primary"
+                  href="https://github.com/neyuki-lang/neyuki"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                    <path
+                      d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+                    />
+                  </svg>
+                  <span>View Repository</span>
+                </a>
+
+                <a
+                  class="btn btn-ghost"
+                  href="https://github.com/neyuki-lang/neyuki/pulls?q=author%3ACaLeb-Nguy3n"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>My Pull Requests</span>
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path
+                      d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </a>
+              </div>
+            </div>
+
+            <aside class="neyuki-colophon" aria-label="Repository specification">
+              <dl class="colophon-list">
+                <div class="colophon-row">
+                  <dt>My Role</dt>
+                  <dd>Contributor (<span translate="no">@CaLeb-Nguy3n</span>)</dd>
+                </div>
+                <div class="colophon-row">
+                  <dt>Language</dt>
+                  <dd id="gh-lang" translate="no">Rust</dd>
+                </div>
+                <div class="colophon-row">
+                  <dt>Stars / Forks</dt>
+                  <dd id="gh-counts" class="tabular">—</dd>
+                </div>
+                <div class="colophon-row">
+                  <dt>Last Push</dt>
+                  <dd id="gh-pushed" class="tabular">—</dd>
+                </div>
+              </dl>
+            </aside>
+          </div>
+
+          <!-- LIVE 14-DAY COMMIT ACTIVITY BAR -->
+          <div class="gh-activity-panel" aria-labelledby="gh-activity-heading">
+            <div class="gh-panel-head">
+              <div>
+                <h3 id="gh-activity-heading" class="gh-panel-title">Commit Activity (Last 14 Days)</h3>
+                <p id="gh-activity-readout" class="gh-panel-sub">Loading recent commit distribution…</p>
+              </div>
+
+              <div class="activity-legend" aria-label="Activity bar legend">
+                <span class="legend-item">
+                  <span class="legend-swatch swatch-me" aria-hidden="true"></span>
+                  <span translate="no">CaLeb-Nguy3n</span>
+                </span>
+                <span class="legend-item">
+                  <span class="legend-swatch swatch-repo" aria-hidden="true"></span>
+                  <span>Other commits</span>
+                </span>
+              </div>
+            </div>
+
+            <div id="gh-activity-bars" class="activity-bars" role="group" aria-label="Daily commit activity bars">
+              <!-- Populated live from GitHub API -->
+            </div>
+          </div>
+
+          <!-- LIVE COMMITS & LATEST PULL REQUESTS FEED -->
+          <div class="gh-feed-toolbar">
+            <span class="gh-feed-label">Live Repository Feed</span>
+            <div class="filter-pills" role="group" aria-label="Filter GitHub activity by author">
+              <button type="button" class="filter-pill is-active" data-filter="all" aria-pressed="true">
+                All Repo
+              </button>
+              <button type="button" class="filter-pill" data-filter="mine" aria-pressed="false" translate="no">
+                CaLeb-Nguy3n
+              </button>
+            </div>
+          </div>
+
+          <div id="gh-error-banner" class="gh-error" role="alert" hidden>
+            <p id="gh-error-msg">Unable to reach GitHub API right now.</p>
+            <a
+              class="inline-link"
+              href="https://github.com/neyuki-lang/neyuki"
+              target="_blank"
+              rel="noopener noreferrer"
+            >Open neyuki-lang/neyuki directly on GitHub</a>
+          </div>
+
+          <div class="gh-streams">
+            <!-- Recent Commits Column -->
+            <div class="gh-stream-col">
+              <div class="gh-stream-head">
+                <h3 class="gh-stream-title">Recent Commits</h3>
+                <a
+                  class="gh-stream-more"
+                  href="https://github.com/neyuki-lang/neyuki/commits"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >All commits</a>
+              </div>
+              <ul id="gh-commits-list" class="gh-list" aria-live="polite">
+                <li class="gh-skeleton">Loading recent commits…</li>
+              </ul>
+            </div>
+
+            <!-- Latest Pull Requests Column -->
+            <div class="gh-stream-col">
+              <div class="gh-stream-head">
+                <h3 class="gh-stream-title">Latest Pull Requests</h3>
+                <a
+                  class="gh-stream-more"
+                  href="https://github.com/neyuki-lang/neyuki/pulls"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >All PRs</a>
+              </div>
+              <ul id="gh-prs-list" class="gh-list" aria-live="polite">
+                <li class="gh-skeleton">Loading latest pull requests…</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SPREAD 4: CRAFT & ARSENAL (BESPOKE ICONS) -->
+      <section id="craft" class="spread craft-spread reveal" aria-labelledby="heading-craft">
+        <div class="spread-header">
+          <h2 id="heading-craft" class="spread-kicker">Stack &amp; Workflow</h2>
+          <span class="spread-sub">Languages &amp; Daily Tools</span>
+        </div>
+
+        <div class="craft-layout">
+          <div class="craft-group">
+            <h3 class="craft-group-title">Languages</h3>
+            <ul class="tech-grid" aria-label="Programming languages">
+              <li class="tech-tile spotlight-card" style="--tile-tint: var(--tint-rust)">
+                <span class="tech-icon" aria-hidden="true">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M12 2.25 13.45 4l2.2-.55.55 2.2 2.15.65-.5 2.2 1.7 1.5-1.35 1.85.8 2.1-2.05 1-.2 2.25-2.25.05-1.1 1.95-2.1-.9-2.1.9-1.1-1.95-2.25-.05-.2-2.25-2.05-1 .8-2.1L3.45 10l1.7-1.5-.5-2.2 2.15-.65.55-2.2 2.2.55L12 2.25Z"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M9.2 15.2V8.8h3.35a2.1 2.1 0 0 1 0 4.2H9.2m3.1 0 2.4 2.2"
+                      stroke="currentColor"
+                      stroke-width="1.75"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+                <div class="tech-info">
+                  <span class="tech-name" translate="no">Rust</span>
+                  <span class="tech-role">Systems &amp; compilers</span>
+                </div>
+              </li>
+
+              <li class="tech-tile spotlight-card" style="--tile-tint: var(--tint-ts)">
+                <span class="tech-icon" aria-hidden="true">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                    <rect x="2.75" y="2.75" width="18.5" height="18.5" rx="3.5" stroke="currentColor" stroke-width="1.6" />
+                    <path d="M6.5 11.2h5M9 11.2v6.3" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+                    <path
+                      d="M17.2 12.1c-.45-.55-1.15-.9-2.05-.9-1.2 0-2 .65-2 1.55 0 .95.75 1.35 1.95 1.65 1.3.32 2.2.72 2.2 1.8 0 1.15-.95 1.85-2.3 1.85-1.05 0-1.95-.4-2.45-1.05"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </span>
+                <div class="tech-info">
+                  <span class="tech-name" translate="no">TypeScript</span>
+                  <span class="tech-role">Fullstack web</span>
+                </div>
+              </li>
+
+              <li class="tech-tile spotlight-card" style="--tile-tint: var(--tint-py)">
+                <span class="tech-icon" aria-hidden="true">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M11.9 3C8.7 3 8.9 4.4 8.9 4.4v2.1h3.2v.75H7.2S4.5 7 4.5 10.75c0 3.7 2.25 3.55 2.25 3.55h1.35v-1.75s-.1-2.2 2.15-2.2h3.7s2.05.05 2.05-1.95V5.1S16.3 3 11.9 3Z"
+                      stroke="currentColor"
+                      stroke-width="1.55"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M12.1 21c3.2 0 3-1.4 3-1.4v-2.1h-3.2v-.75h4.9s2.7.25 2.7-3.5c0-3.7-2.25-3.55-2.25-3.55H15.9v1.75s.1 2.2-2.15 2.2h-3.7S8 13.6 8 15.6v3.3S7.7 21 12.1 21Z"
+                      stroke="currentColor"
+                      stroke-width="1.55"
+                      stroke-linejoin="round"
+                    />
+                    <circle cx="10.2" cy="5.2" r="0.85" fill="currentColor" />
+                    <circle cx="13.8" cy="18.8" r="0.85" fill="currentColor" />
+                  </svg>
+                </span>
+                <div class="tech-info">
+                  <span class="tech-name" translate="no">Python</span>
+                  <span class="tech-role">Scripting &amp; backend</span>
+                </div>
+              </li>
+
+              <li class="tech-tile spotlight-card" style="--tile-tint: var(--tint-java)">
+                <span class="tech-icon" aria-hidden="true">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                    <path d="M5.5 11.5h9.5v3.25a4.75 4.75 0 0 1-9.5 0V11.5Z" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" />
+                    <path d="M15 12.5h1.75a2 2 0 1 1 0 4H14.5" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" />
+                    <path d="M4.25 20.25h12.5" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" />
+                    <path d="M8.5 8.5c0-1.4 1.5-1.6 1.5-3.2M12.2 8.5c0-1.4 1.5-1.6 1.5-3.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <div class="tech-info">
+                  <span class="tech-name" translate="no">Java</span>
+                  <span class="tech-role">Core applications</span>
+                </div>
+              </li>
+
+              <li class="tech-tile spotlight-card" style="--tile-tint: var(--tint-html)">
+                <span class="tech-icon" aria-hidden="true">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                    <path d="M4.25 3.5h15.5l-1.4 15.2L12 20.75 5.65 18.7 4.25 3.5Z" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" />
+                    <path
+                      d="M15.7 7.75H8.5l.35 3.6h6.45l-.45 4.45L12 16.75l-2.85-.95-.2-1.9"
+                      stroke="currentColor"
+                      stroke-width="1.65"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+                <div class="tech-info">
+                  <span class="tech-name" translate="no">HTML</span>
+                  <span class="tech-role">Web foundations</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="craft-group">
+            <h3 class="craft-group-title">AI &amp; Dev Workflow</h3>
+            <ul class="workflow-grid" aria-label="Development tools">
+              <li class="tech-tile tech-tile-wide spotlight-card" style="--tile-tint: var(--tint-claude)">
+                <span class="tech-icon" aria-hidden="true">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M12 2.75v18.5M3.99 7.38l16.02 9.24M20.01 7.38 3.99 16.62M7.38 3.99l9.24 16.02M16.62 3.99 7.38 20.01"
+                      stroke="currentColor"
+                      stroke-width="1.65"
+                      stroke-linecap="round"
+                    />
+                    <circle cx="12" cy="12" r="2.2" fill="var(--surface)" stroke="currentColor" stroke-width="1.5" />
+                  </svg>
+                </span>
+                <div class="tech-info">
+                  <span class="tech-name" translate="no">Claude Code</span>
+                  <span class="tech-role">Terminal coding agent</span>
+                </div>
+              </li>
+
+              <li class="tech-tile tech-tile-wide spotlight-card" style="--tile-tint: var(--tint-ag)">
+                <span class="tech-icon" aria-hidden="true">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M12 3.25 4.75 19.5l3.7-1.95L12 10.2l3.55 7.35 3.7 1.95L12 3.25Z"
+                      stroke="currentColor"
+                      stroke-width="1.55"
+                      stroke-linejoin="round"
+                    />
+                    <path d="M6.5 14.5c3.5 1.8 7.5 1.8 11 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                    <circle cx="12" cy="7.2" r="1" fill="currentColor" />
+                  </svg>
+                </span>
+                <div class="tech-info">
+                  <span class="tech-name" translate="no">Antigravity</span>
+                  <span class="tech-role">Agentic workspace</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SPREAD 5: BACK-COVER CONTACT -->
+      <section id="contact" class="spread contact-spread reveal" aria-labelledby="heading-contact">
+        <div class="contact-layout">
+          <div class="contact-left">
+            <span class="spread-kicker">Contact</span>
+            <h2 id="heading-contact" class="contact-display">
+              Let’s talk code, open source, or <span translate="no">Neyuki</span>.
+            </h2>
+          </div>
+
+          <div class="contact-right">
+            <p class="contact-note">
+              Whether you’re interested in <span translate="no">Neyuki</span>, want to collaborate
+              on a project, or just want a second pair of eyes on a problem, my inbox is always open.
+            </p>
+
+            <a class="email-hero-link" href="mailto:calebnguyen.109@gmail.com" translate="no">
+              calebnguyen.109@gmail.com
+            </a>
+
+            <div class="contact-buttons">
+              <a class="btn btn-primary" href="mailto:calebnguyen.109@gmail.com">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <rect x="2" y="3.25" width="12" height="9.5" rx="1.75" stroke="currentColor" stroke-width="1.5" />
+                  <path
+                    d="m2.75 4.5 5.25 4 5.25-4"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <span>Email Me</span>
+              </a>
+
+              <a
+                class="btn btn-ghost"
+                href="https://github.com/CaLeb-Nguy3n"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path
+                    d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+                  />
+                </svg>
+                <span translate="no">@CaLeb-Nguy3n</span>
+              </a>
+
+              <button
+                type="button"
+                class="btn btn-ghost copy-trigger"
+                id="copy-email-footer"
+                data-email="calebnguyen.109@gmail.com"
+              >
+                <svg class="icon-copy" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.5" />
+                  <path
+                    d="M3.5 10.5H3a1.5 1.5 0 0 1-1.5-1.5V3A1.5 1.5 0 0 1 3 1.5h6A1.5 1.5 0 0 1 10.5 3v.5"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                  />
+                </svg>
+                <svg class="icon-check" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="m3.5 8.5 3 3 6-6.5"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <span class="copy-label">Copy Address</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="colophon-footer">
+      <div class="colophon-footer-inner">
+        <span translate="no">CaLeb Nguy3N — Vietnam (UTC+7)</span>
+        <button type="button" class="footer-cmd" id="footer-command">
+          Press <kbd id="footer-kbd" translate="no">⌘&nbsp;K</kbd> for quick actions
+        </button>
+      </div>
+    </footer>
+
+    <!-- Command Menu Dialog -->
+    <dialog id="command-dialog" class="modal-dialog cmd-dialog" aria-labelledby="cmd-title">
+      <div class="cmd-shell">
+        <div class="cmd-search-bar">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M7.25 12.5a5.25 5.25 0 1 0 0-10.5 5.25 5.25 0 0 0 0 10.5ZM14 14l-2.85-2.85"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <label for="cmd-input" id="cmd-title" class="sr-only">Quick actions</label>
+          <input
+            id="cmd-input"
+            type="text"
+            class="cmd-input"
+            placeholder="Jump to a spread or run an action…"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button type="button" class="cmd-close" id="close-command" aria-label="Close command menu">
+            Esc
+          </button>
+        </div>
+
+        <ul id="cmd-list" class="cmd-list" role="listbox" aria-label="Commands"></ul>
+        <p id="cmd-empty" class="cmd-empty" hidden>No matching command found.</p>
+      </div>
+    </dialog>
+
+    <!-- Full-Resolution Artwork Lightbox -->
+    <dialog id="avatar-dialog" class="modal-dialog avatar-dialog" aria-labelledby="avatar-dialog-title">
+      <div class="avatar-modal-shell">
+        <div class="avatar-modal-bar">
+          <span id="avatar-dialog-title" translate="no">CaLeb Nguy3N — Glacial Lycoris</span>
+          <button type="button" class="cmd-close" id="close-avatar" aria-label="Close artwork preview">
+            Close
+          </button>
+        </div>
+        <img
+          src="assets/avatar.jpg"
+          alt="Full resolution CaLeb Nguy3N glacial blue spider-lily emblem"
+          width="1254"
+          height="1254"
+          class="avatar-modal-img"
+        />
+      </div>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>
