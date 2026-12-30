@@ -32,7 +32,10 @@
   const replayLayersBtn = document.getElementById("replay-layers");
   const split3dBtn = document.getElementById("toggle-split-3d");
   const bgBlurOrb = document.getElementById("cursor-blur-orb");
-  const bgCanvas = document.getElementById("antigravity-canvas");
+  const scrollProgressBar = document.getElementById("scroll-progress");
+  const folioNav = document.getElementById("folio-nav");
+  const navPillBg = document.getElementById("nav-pill-bg");
+  const navLinks = folioNav ? Array.from(folioNav.querySelectorAll("a[data-section]")) : [];
 
   /* GitHub Elements */
   const ghSyncStatus = document.getElementById("gh-sync-status");
@@ -322,10 +325,11 @@
     const defaultSummary = `${numFmt.format(total14d)} commits in last 14 days (${numFmt.format(mine14d)} by ${GH_USER})`;
     ghActivityReadout.textContent = defaultSummary;
 
-    buckets.forEach((b) => {
+    buckets.forEach((b, idx) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "activity-bar-btn";
+      btn.style.setProperty("--bar-delay", idx * 28 + "ms");
       btn.setAttribute(
         "aria-label",
         `${b.fullDate}: ${b.total} commits, ${b.mine} by ${GH_USER}`
@@ -658,183 +662,159 @@
   fetchGitHubData(false);
 
   /* ========================================================================
-     Antigravity-Style Interactive Ambient Dark Backdrop
-     (Smooth Cursor Blur Aura + Weightless Floating Particle Swarm)
+     Spring-Physics Frosted Cursor Light Aura (Zero Particles, Pure GPU Silk)
      ======================================================================== */
-  if (bgCanvas && !prefersReducedMotion.matches) {
-    const ctx = bgCanvas.getContext("2d");
-    if (ctx) {
-      let vw = window.innerWidth || 800;
-      let vh = window.innerHeight || 800;
-      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (bgBlurOrb && !prefersReducedMotion.matches) {
+    let vw = window.innerWidth || 800;
+    let vh = window.innerHeight || 800;
+    let tx = vw * 0.55;
+    let ty = vh * 0.32;
+    let x = tx;
+    let y = ty;
+    let vx = 0;
+    let vy = 0;
+    let pointerActive = false;
+    let orbRaf = 0;
 
-      const pointer = {
-        tx: vw * 0.5,
-        ty: vh * 0.35,
-        x: vw * 0.5,
-        y: vh * 0.35,
-        active: false,
-      };
-
-      const dotCount = Math.min(105, Math.max(54, Math.round((vw * vh) / 14000)));
-      const dots = [];
-
-      function createDot() {
-        const hueTone = Math.random();
-        return {
-          x: Math.random() * vw,
-          y: Math.random() * vh,
-          vx: (Math.random() - 0.5) * 0.32,
-          vy: (Math.random() - 0.5) * 0.32,
-          baseVx: (Math.random() - 0.5) * 0.28,
-          baseVy: -0.08 - Math.random() * 0.22,
-          r: 1.1 + Math.random() * 1.9,
-          alpha: 0.2 + Math.random() * 0.45,
-          orbitDir: Math.random() < 0.5 ? 1 : -1,
-          phase: Math.random() * Math.PI * 2,
-          bright: hueTone > 0.72,
-        };
-      }
-
-      function resizeBg() {
+    window.addEventListener(
+      "resize",
+      () => {
         vw = window.innerWidth || 800;
         vh = window.innerHeight || 800;
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        bgCanvas.width = Math.round(vw * dpr);
-        bgCanvas.height = Math.round(vh * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      },
+      { passive: true }
+    );
+
+    const aimOrb = (cx, cy) => {
+      tx = cx;
+      ty = cy;
+      pointerActive = true;
+    };
+
+    window.addEventListener("pointermove", (e) => aimOrb(e.clientX, e.clientY), { passive: true });
+    window.addEventListener(
+      "touchmove",
+      (e) => {
+        if (e.touches && e.touches[0]) aimOrb(e.touches[0].clientX, e.touches[0].clientY);
+      },
+      { passive: true }
+    );
+    window.addEventListener("pointerleave", () => {
+      pointerActive = false;
+    });
+
+    function tickOrb(now) {
+      orbRaf = 0;
+      if (document.hidden) return;
+
+      if (!pointerActive) {
+        tx = vw * (0.52 + Math.sin(now * 0.00024) * 0.2);
+        ty = vh * (0.35 + Math.cos(now * 0.00019) * 0.14);
       }
 
-      resizeBg();
-      for (let i = 0; i < dotCount; i++) {
-        dots.push(createDot());
-      }
+      /* Critically-damped spring follow (Apple fluid feel) */
+      vx = (vx + (tx - x) * 0.032) * 0.84;
+      vy = (vy + (ty - y) * 0.032) * 0.84;
+      x += vx;
+      y += vy;
 
-      window.addEventListener("resize", resizeBg, { passive: true });
-
-      const setPointer = (x, y) => {
-        pointer.tx = x;
-        pointer.ty = y;
-        pointer.active = true;
-      };
-
-      window.addEventListener(
-        "pointermove",
-        (e) => setPointer(e.clientX, e.clientY),
-        { passive: true }
-      );
-      window.addEventListener(
-        "touchmove",
-        (e) => {
-          if (e.touches && e.touches[0]) {
-            setPointer(e.touches[0].clientX, e.touches[0].clientY);
-          }
-        },
-        { passive: true }
-      );
-      window.addEventListener(
-        "pointerleave",
-        () => {
-          pointer.active = false;
-        },
-        { passive: true }
-      );
-
-      let bgRaf = 0;
-
-      function tickAntigravity(now) {
-        bgRaf = 0;
-        if (document.hidden) return;
-
-        /* Idle gentle figure-eight drift when pointer isn't active */
-        if (!pointer.active) {
-          pointer.tx = vw * (0.5 + Math.sin(now * 0.00028) * 0.22);
-          pointer.ty = vh * (0.38 + Math.cos(now * 0.00022) * 0.16);
-        }
-
-        pointer.x += (pointer.tx - pointer.x) * 0.065;
-        pointer.y += (pointer.ty - pointer.y) * 0.065;
-
-        if (bgBlurOrb) {
-          bgBlurOrb.style.transform = `translate3d(${pointer.x.toFixed(1)}px, ${pointer.y.toFixed(1)}px, 0) translate3d(-50%, -50%, 0)`;
-        }
-
-        ctx.clearRect(0, 0, vw, vh);
-        const isLight = getTheme() === "light";
-        const attractRadius = 210;
-        const linkRadius = 115;
-
-        for (let i = 0; i < dots.length; i++) {
-          const d = dots[i];
-          const dx = pointer.x - d.x;
-          const dy = pointer.y - d.y;
-          const dist = Math.hypot(dx, dy);
-
-          if (dist < attractRadius && dist > 1) {
-            const falloff = 1 - dist / attractRadius;
-            /* Gentle Antigravity orbital pull around cursor (no clumping into 1 dot) */
-            const radial = dist > 46 ? 0.055 * falloff : -0.08 * falloff;
-            const tangent = 0.065 * falloff * d.orbitDir;
-            const nx = dx / dist;
-            const ny = dy / dist;
-            d.vx += nx * radial - ny * tangent;
-            d.vy += ny * radial + nx * tangent;
-          }
-
-          /* Return gently toward calm weightless upward drift */
-          d.vx += (d.baseVx - d.vx) * 0.025;
-          d.vy += (d.baseVy - d.vy) * 0.025;
-
-          d.x += d.vx;
-          d.y += d.vy;
-
-          /* Seamless screen wrap */
-          if (d.x < -20) d.x = vw + 20;
-          if (d.x > vw + 20) d.x = -20;
-          if (d.y < -20) d.y = vh + 20;
-          if (d.y > vh + 20) d.y = -20;
-
-          const nearBoost = dist < attractRadius ? (1 - dist / attractRadius) * 0.45 : 0;
-          const a = Math.min(0.9, d.alpha + nearBoost);
-
-          if (dist < linkRadius && pointer.active) {
-            const lineAlpha = (1 - dist / linkRadius) * (isLight ? 0.14 : 0.22);
-            ctx.strokeStyle = isLight
-              ? `rgba(38, 97, 140, ${lineAlpha.toFixed(3)})`
-              : `rgba(134, 188, 224, ${lineAlpha.toFixed(3)})`;
-            ctx.lineWidth = 0.8;
-            ctx.beginPath();
-            ctx.moveTo(d.x, d.y);
-            ctx.lineTo(pointer.x, pointer.y);
-            ctx.stroke();
-          }
-
-          if (isLight) {
-            ctx.fillStyle = d.bright
-              ? `rgba(38, 97, 140, ${(a * 0.55).toFixed(3)})`
-              : `rgba(82, 114, 146, ${(a * 0.42).toFixed(3)})`;
-          } else {
-            ctx.fillStyle = d.bright
-              ? `rgba(218, 238, 255, ${a.toFixed(3)})`
-              : `rgba(134, 188, 224, ${(a * 0.85).toFixed(3)})`;
-          }
-
-          ctx.beginPath();
-          ctx.arc(d.x, d.y, d.r + nearBoost * 1.1, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        bgRaf = window.requestAnimationFrame(tickAntigravity);
-      }
-
-      document.addEventListener("visibilitychange", () => {
-        if (!document.hidden && !bgRaf) {
-          bgRaf = window.requestAnimationFrame(tickAntigravity);
-        }
-      });
-
-      bgRaf = window.requestAnimationFrame(tickAntigravity);
+      bgBlurOrb.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate3d(-50%, -50%, 0)`;
+      orbRaf = window.requestAnimationFrame(tickOrb);
     }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && !orbRaf) orbRaf = window.requestAnimationFrame(tickOrb);
+    });
+
+    orbRaf = window.requestAnimationFrame(tickOrb);
+  }
+
+  /* ========================================================================
+     Reading Progress Hairline + Apple/Linear Sliding Nav Pill
+     ======================================================================== */
+  let progressRaf = 0;
+  function updateScrollProgress() {
+    progressRaf = 0;
+    if (!scrollProgressBar) return;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+    scrollProgressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+  }
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!progressRaf) progressRaf = window.requestAnimationFrame(updateScrollProgress);
+    },
+    { passive: true }
+  );
+  window.addEventListener("resize", updateScrollProgress, { passive: true });
+  updateScrollProgress();
+
+  let activeNavLink = null;
+
+  function moveNavPill(linkEl) {
+    if (!navPillBg || !folioNav) return;
+    if (!linkEl) {
+      navPillBg.classList.remove("is-visible");
+      return;
+    }
+    const navRect = folioNav.getBoundingClientRect();
+    const linkRect = linkEl.getBoundingClientRect();
+    if (linkRect.width === 0) return;
+    navPillBg.style.width = linkRect.width.toFixed(1) + "px";
+    navPillBg.style.transform = `translate3d(${(linkRect.left - navRect.left).toFixed(1)}px, -50%, 0)`;
+    navPillBg.classList.add("is-visible");
+  }
+
+  if (navLinks.length > 0 && "IntersectionObserver" in window) {
+    const sections = navLinks
+      .map((a) => ({ link: a, el: document.getElementById(a.getAttribute("data-section") || "") }))
+      .filter((item) => item.el);
+
+    const navObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const match = sections.find((s) => s.el === entry.target);
+            if (match) {
+              activeNavLink = match.link;
+              navLinks.forEach((a) => a.classList.toggle("is-active", a === activeNavLink));
+              moveNavPill(activeNavLink);
+            }
+          }
+        });
+      },
+      { rootMargin: "-25% 0px -55% 0px", threshold: 0 }
+    );
+
+    sections.forEach((s) => navObserver.observe(s.el));
+
+    navLinks.forEach((link) => {
+      link.addEventListener("mouseenter", () => moveNavPill(link));
+      link.addEventListener("focus", () => moveNavPill(link));
+    });
+
+    if (folioNav) {
+      folioNav.addEventListener("mouseleave", () => moveNavPill(activeNavLink));
+    }
+
+    window.addEventListener("resize", () => moveNavPill(activeNavLink), { passive: true });
+  }
+
+  /* Subtle Physical Magnetic Pull on Primary CTAs (Desktop Pointer-Fine Only) */
+  if (hasFinePointer.matches && !prefersReducedMotion.matches) {
+    document.querySelectorAll(".btn-primary").forEach((btn) => {
+      btn.addEventListener("pointermove", (e) => {
+        const r = btn.getBoundingClientRect();
+        const dx = ((e.clientX - r.left) / r.width - 0.5) * 8;
+        const dy = ((e.clientY - r.top) / r.height - 0.5) * 6;
+        btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+      });
+      btn.addEventListener("pointerleave", () => {
+        btn.style.transform = "";
+      });
+    });
   }
 
   /* ========================================================================
@@ -1192,12 +1172,28 @@
     }
   }
 
-  function closeCommandModal(restoreFocus = true) {
-    if (!cmdDialog || !cmdDialog.open) return;
-    cmdDialog.close();
-    if (restoreFocus && lastTrigger && typeof lastTrigger.focus === "function") {
-      lastTrigger.focus();
+  function closeDialogSmoothly(dialogEl, onDone) {
+    if (!dialogEl || !dialogEl.open) return;
+    if (prefersReducedMotion.matches) {
+      dialogEl.close();
+      if (onDone) onDone();
+      return;
     }
+    dialogEl.classList.add("is-closing");
+    const finish = () => {
+      dialogEl.classList.remove("is-closing");
+      if (dialogEl.open) dialogEl.close();
+      if (onDone) onDone();
+    };
+    window.setTimeout(finish, 195);
+  }
+
+  function closeCommandModal(restoreFocus = true) {
+    closeDialogSmoothly(cmdDialog, () => {
+      if (restoreFocus && lastTrigger && typeof lastTrigger.focus === "function") {
+        lastTrigger.focus();
+      }
+    });
   }
 
   if (openCmdBtn) openCmdBtn.addEventListener("click", () => openCommandModal(openCmdBtn));
@@ -1254,11 +1250,11 @@
   }
 
   function closeAvatarModal() {
-    if (!avatarDialog || !avatarDialog.open) return;
-    avatarDialog.close();
-    if (avatarTrigger && typeof avatarTrigger.focus === "function") {
-      avatarTrigger.focus();
-    }
+    closeDialogSmoothly(avatarDialog, () => {
+      if (avatarTrigger && typeof avatarTrigger.focus === "function") {
+        avatarTrigger.focus();
+      }
+    });
   }
 
   if (openAvatarBtn) openAvatarBtn.addEventListener("click", () => openAvatarModal(openAvatarBtn));

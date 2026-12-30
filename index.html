@@ -43,10 +43,12 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <!-- Antigravity-Style Interactive Ambient Dark Backdrop (Cursor Blur Aura + Weightless Swarm) -->
+    <!-- Ambient Frosted Light Field & Matte Film Texture (Zero Particles) -->
     <div id="bg-ambient" class="bg-ambient" aria-hidden="true">
+      <div class="ambient-wash ambient-wash-a"></div>
+      <div class="ambient-wash ambient-wash-b"></div>
       <div id="cursor-blur-orb" class="cursor-blur-orb"></div>
-      <canvas id="antigravity-canvas" class="antigravity-canvas"></canvas>
+      <div class="ambient-grain"></div>
     </div>
 
     <a class="skip-link" href="#main">Skip to content</a>
@@ -59,11 +61,12 @@
           <span>CaLeb Nguy3N</span>
         </a>
 
-        <nav class="folio-nav" aria-label="Primary sections">
-          <a href="#story">Story</a>
-          <a href="#neyuki">Neyuki</a>
-          <a href="#craft">Stack</a>
-          <a href="#contact">Contact</a>
+        <nav class="folio-nav" id="folio-nav" aria-label="Primary sections">
+          <span class="nav-pill-bg" id="nav-pill-bg" aria-hidden="true"></span>
+          <a href="#story" data-section="story">Story</a>
+          <a href="#neyuki" data-section="neyuki">Neyuki</a>
+          <a href="#craft" data-section="craft">Stack</a>
+          <a href="#contact" data-section="contact">Contact</a>
         </nav>
 
         <div class="folio-controls">
@@ -120,6 +123,9 @@
           </button>
         </div>
       </div>
+      <div class="scroll-progress-track" aria-hidden="true">
+        <div id="scroll-progress" class="scroll-progress-bar"></div>
+      </div>
     </header>
 
     <main id="main" class="magazine">
@@ -139,8 +145,8 @@
         <div class="cover-grid">
           <div class="cover-editorial">
             <h1 id="masthead-name" class="masthead" translate="no">
-              <span class="masthead-line">CaLeb</span>
-              <span class="masthead-line masthead-indent">Nguy3N</span>
+              <span class="masthead-mask"><span class="masthead-line">CaLeb</span></span>
+              <span class="masthead-mask"><span class="masthead-line masthead-indent">Nguy3N</span></span>
             </h1>
 
             <p class="cover-deck">
