@@ -9,7 +9,7 @@
       content="CaLeb Nguy3N — Student & Fullstack Developer in Vietnam, contributing code to the Neyuki programming language."
     />
     <meta name="theme-color" content="#0a0e13" id="meta-theme-color" />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="color-scheme" content="only dark" id="meta-color-scheme" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -28,6 +28,10 @@
           var meta = document.getElementById("meta-theme-color");
           if (meta) {
             meta.setAttribute("content", theme === "light" ? "#f6f9fc" : "#0a0e13");
+          }
+          var schemeMeta = document.getElementById("meta-color-scheme");
+          if (schemeMeta) {
+            schemeMeta.setAttribute("content", theme === "light" ? "only light" : "only dark");
           }
           if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
             document.documentElement.classList.add("has-motion");
@@ -196,8 +200,8 @@
             </div>
           </div>
 
-          <!-- Centerpiece Gallery Art Plate -->
-          <figure class="art-stage">
+          <!-- Centerpiece 5-Layer Scroll-Reactive Art Plate -->
+          <figure class="art-stage" id="banner-stage">
             <div class="crop-mark crop-tl" aria-hidden="true"></div>
             <div class="crop-mark crop-tr" aria-hidden="true"></div>
             <div class="crop-mark crop-bl" aria-hidden="true"></div>
@@ -207,18 +211,65 @@
               type="button"
               class="art-plate spotlight-card"
               id="open-avatar"
-              aria-label="Inspect full resolution CaLeb Nguy3N spider-lily artwork"
+              aria-label="Inspect full resolution CaLeb Nguy3N multi-layer spider-lily banner"
               aria-haspopup="dialog"
               aria-controls="avatar-dialog"
             >
-              <img
-                src="assets/avatar.jpg"
-                alt="CaLeb Nguy3N glacial blue spider-lily emblem artwork"
-                width="1254"
-                height="1254"
-                fetchpriority="high"
-                decoding="async"
-              />
+              <span class="layer-stack" aria-hidden="true">
+                <span class="banner-layer layer-bg" data-depth="0.14" data-z="0">
+                  <img
+                    class="banner-layer-img"
+                    src="assets/layers/layer-bg.jpg"
+                    alt=""
+                    width="900"
+                    height="900"
+                    fetchpriority="high"
+                    decoding="async"
+                  />
+                </span>
+                <span class="banner-layer layer-flower-tr" data-depth="-0.42" data-z="28">
+                  <img
+                    class="banner-layer-img"
+                    src="assets/layers/layer-flower-tr.png"
+                    alt=""
+                    width="900"
+                    height="900"
+                    decoding="async"
+                  />
+                </span>
+                <span class="banner-layer layer-flower-bl" data-depth="0.48" data-z="54">
+                  <img
+                    class="banner-layer-img"
+                    src="assets/layers/layer-flower-bl.png"
+                    alt=""
+                    width="900"
+                    height="900"
+                    decoding="async"
+                  />
+                </span>
+                <span class="banner-layer layer-petals" data-depth="-0.78" data-z="84">
+                  <img
+                    class="banner-layer-img"
+                    src="assets/layers/layer-petals.png"
+                    alt=""
+                    width="900"
+                    height="900"
+                    decoding="async"
+                  />
+                </span>
+                <span class="banner-layer layer-logo" data-depth="-0.26" data-z="118">
+                  <img
+                    class="banner-layer-img"
+                    src="assets/layers/layer-logo.png"
+                    alt=""
+                    width="900"
+                    height="900"
+                    fetchpriority="high"
+                    decoding="async"
+                  />
+                </span>
+              </span>
+              <span class="sr-only">CaLeb Nguy3N glacial blue spider-lily multi-layer banner artwork</span>
               <span class="art-sheen" aria-hidden="true"></span>
               <span class="art-expand-badge" aria-hidden="true">
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
@@ -235,8 +286,26 @@
             </button>
 
             <figcaption class="art-caption">
-              <span translate="no">Fig. — CaLeb Nguy3N</span>
-              <span>Glacial Lycoris Plate</span>
+              <span translate="no">5 Layers · Glacial Lycoris</span>
+              <span class="art-layer-tools">
+                <button
+                  type="button"
+                  class="layer-tool-btn"
+                  id="replay-layers"
+                  aria-label="Replay banner layer entrance animation"
+                >
+                  Replay
+                </button>
+                <button
+                  type="button"
+                  class="layer-tool-btn"
+                  id="toggle-split-3d"
+                  aria-pressed="false"
+                  aria-label="Toggle 3D exploded layer view"
+                >
+                  3D Split
+                </button>
+              </span>
             </figcaption>
           </figure>
         </div>

@@ -9,6 +9,7 @@
 
   const root = document.documentElement;
   const themeMeta = document.getElementById("meta-theme-color");
+  const schemeMeta = document.getElementById("meta-color-scheme");
   const themeToggle = document.getElementById("theme-toggle");
   const clockEl = document.getElementById("vn-clock");
   const toastEl = document.getElementById("toast");
@@ -26,6 +27,9 @@
   const avatarDialog = document.getElementById("avatar-dialog");
   const openAvatarBtn = document.getElementById("open-avatar");
   const closeAvatarBtn = document.getElementById("close-avatar");
+  const bannerStage = document.getElementById("banner-stage");
+  const replayLayersBtn = document.getElementById("replay-layers");
+  const split3dBtn = document.getElementById("toggle-split-3d");
 
   /* GitHub Elements */
   const ghSyncStatus = document.getElementById("gh-sync-status");
@@ -117,6 +121,9 @@
     root.setAttribute("data-theme", next);
     if (themeMeta) {
       themeMeta.setAttribute("content", next === "light" ? "#f6f9fc" : "#0a0e13");
+    }
+    if (schemeMeta) {
+      schemeMeta.setAttribute("content", next === "light" ? "only light" : "only dark");
     }
     if (themeToggle) {
       const isLight = next === "light";
@@ -647,6 +654,113 @@
 
   fetchGitHubData(false);
 
+  /* ========================================================================
+     5-Layer Scroll-Triggered & Scroll-Driven Banner Choreography
+     ======================================================================== */
+  const bannerLayers = bannerStage
+    ? Array.from(bannerStage.querySelectorAll(".banner-layer")).map((el) => ({
+        el,
+        img: el.querySelector(".banner-layer-img"),
+        depth: parseFloat(el.getAttribute("data-depth") || "0"),
+      }))
+    : [];
+
+  let isExploded = false;
+  let pointerNx = 0;
+  let pointerNy = 0;
+  let scrollProgress = 0;
+  let layerRafId = 0;
+
+  function applyLayerParallax() {
+    layerRafId = 0;
+    if (!bannerStage || prefersReducedMotion.matches || isExploded) return;
+
+    bannerLayers.forEach(({ img, depth }) => {
+      if (!img) return;
+      const scrollShiftY = scrollProgress * depth * 32;
+      const scrollShiftX = scrollProgress * depth * 12;
+      const ptrX = pointerNx * depth * -24;
+      const ptrY = pointerNy * depth * -24;
+      img.style.setProperty("--lx", (scrollShiftX + ptrX).toFixed(2) + "px");
+      img.style.setProperty("--ly", (scrollShiftY + ptrY).toFixed(2) + "px");
+    });
+  }
+
+  function scheduleLayerUpdate() {
+    if (!layerRafId) {
+      layerRafId = window.requestAnimationFrame(applyLayerParallax);
+    }
+  }
+
+  function computeScrollProgress() {
+    if (!bannerStage) return;
+    const rect = bannerStage.getBoundingClientRect();
+    const vh = window.innerHeight || 800;
+    const center = rect.top + rect.height * 0.5;
+    const raw = (center - vh * 0.5) / (vh * 0.65);
+    scrollProgress = Math.max(-1, Math.min(1, raw));
+    scheduleLayerUpdate();
+  }
+
+  if (bannerStage) {
+    if ("IntersectionObserver" in window && !prefersReducedMotion.matches) {
+      const bannerObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              bannerStage.classList.add("is-layered-in");
+              computeScrollProgress();
+            }
+          });
+        },
+        { threshold: 0.28 }
+      );
+      bannerObserver.observe(bannerStage);
+      window.addEventListener("scroll", computeScrollProgress, { passive: true });
+      window.addEventListener("resize", computeScrollProgress, { passive: true });
+    } else {
+      bannerStage.classList.add("is-layered-in");
+    }
+  }
+
+  if (replayLayersBtn && bannerStage) {
+    replayLayersBtn.addEventListener("click", () => {
+      if (isExploded && split3dBtn) {
+        isExploded = false;
+        bannerStage.classList.remove("is-exploded");
+        split3dBtn.setAttribute("aria-pressed", "false");
+        if (openAvatarBtn) openAvatarBtn.style.transform = "";
+      }
+      bannerStage.classList.remove("is-layered-in");
+      void bannerStage.offsetWidth;
+      window.requestAnimationFrame(() => {
+        bannerStage.classList.add("is-layered-in");
+        computeScrollProgress();
+      });
+    });
+  }
+
+  if (split3dBtn && bannerStage) {
+    split3dBtn.addEventListener("click", () => {
+      isExploded = !isExploded;
+      bannerStage.classList.add("is-layered-in");
+      bannerStage.classList.toggle("is-exploded", isExploded);
+      split3dBtn.setAttribute("aria-pressed", String(isExploded));
+      if (openAvatarBtn) openAvatarBtn.style.transform = "";
+      if (isExploded) {
+        bannerLayers.forEach(({ img }) => {
+          if (img) {
+            img.style.setProperty("--lx", "0px");
+            img.style.setProperty("--ly", "0px");
+          }
+        });
+        showToast("3D Split view — 5 layers separated");
+      } else {
+        computeScrollProgress();
+      }
+    });
+  }
+
   /* Cursor-Tracking Spotlight & Gentle 3D Art-Plate Tilt */
   if (hasFinePointer.matches) {
     const spotlightCards = document.querySelectorAll(".spotlight-card");
@@ -668,6 +782,10 @@
       let rafId = 0;
 
       function tickTilt() {
+        if (isExploded) {
+          rafId = 0;
+          return;
+        }
         currRx += (targetRx - currRx) * 0.16;
         currRy += (targetRy - currRy) * 0.16;
 
@@ -687,17 +805,22 @@
       }
 
       openAvatarBtn.addEventListener("pointermove", (e) => {
+        if (isExploded) return;
         const rect = openAvatarBtn.getBoundingClientRect();
-        const nx = (e.clientX - rect.left) / rect.width - 0.5;
-        const ny = (e.clientY - rect.top) / rect.height - 0.5;
-        targetRx = -ny * 7;
-        targetRy = nx * 7;
+        pointerNx = (e.clientX - rect.left) / rect.width - 0.5;
+        pointerNy = (e.clientY - rect.top) / rect.height - 0.5;
+        targetRx = -pointerNy * 8;
+        targetRy = pointerNx * 8;
+        scheduleLayerUpdate();
         if (!rafId) rafId = window.requestAnimationFrame(tickTilt);
       });
 
       openAvatarBtn.addEventListener("pointerleave", () => {
+        pointerNx = 0;
+        pointerNy = 0;
         targetRx = 0;
         targetRy = 0;
+        scheduleLayerUpdate();
         if (!rafId) rafId = window.requestAnimationFrame(tickTilt);
       });
     }
