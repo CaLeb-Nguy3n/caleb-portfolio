@@ -879,20 +879,20 @@
 
   if (bannerStage) {
     if ("IntersectionObserver" in window && !prefersReducedMotion.matches) {
-      /* Re-triggers the 5-layer entrance EVERY time the user scrolls to the banner */
+      /* Re-triggers the 5-layer entrance EVERY time the user scrolls to the banner (zero edge flicker) */
       const bannerObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
             if (isExploded) return;
-            if (entry.isIntersecting) {
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.22) {
               bannerStage.classList.add("is-layered-in");
               computeScrollProgress();
-            } else {
+            } else if (!entry.isIntersecting) {
               bannerStage.classList.remove("is-layered-in");
             }
           });
         },
-        { threshold: 0.22 }
+        { threshold: [0, 0.22] }
       );
       bannerObserver.observe(bannerStage);
       window.addEventListener("scroll", computeScrollProgress, { passive: true });
@@ -1005,19 +1005,20 @@
     }
   }
 
-  /* Progressive Scroll Reveal */
-  const revealEls = Array.from(document.querySelectorAll(".reveal"));
+  /* Scroll Reveal — Re-triggers smoothly EVERY time a section scrolls into view */
+  const revealEls = Array.from(document.querySelectorAll(".reveal, .reveal-cover"));
   if ("IntersectionObserver" in window && !prefersReducedMotion.matches) {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.04) {
             entry.target.classList.add("is-revealed");
-            observer.unobserve(entry.target);
+          } else if (!entry.isIntersecting) {
+            entry.target.classList.remove("is-revealed");
           }
         });
       },
-      { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
+      { threshold: [0, 0.04] }
     );
     revealEls.forEach((el) => observer.observe(el));
   } else {
