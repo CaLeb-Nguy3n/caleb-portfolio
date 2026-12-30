@@ -28,8 +28,10 @@
   const openAvatarBtn = document.getElementById("open-avatar");
   const closeAvatarBtn = document.getElementById("close-avatar");
   const bannerStage = document.getElementById("banner-stage");
+  const bannerPlate = document.getElementById("banner-plate");
+  const particleCanvas = document.getElementById("particle-canvas");
   const replayLayersBtn = document.getElementById("replay-layers");
-  const split3dBtn = document.getElementById("toggle-split-3d");
+  const modeBtns = Array.from(document.querySelectorAll(".banner-mode-btn"));
 
   /* GitHub Elements */
   const ghSyncStatus = document.getElementById("gh-sync-status");
@@ -655,7 +657,7 @@
   fetchGitHubData(false);
 
   /* ========================================================================
-     5-Layer Scroll-Triggered & Scroll-Driven Banner Choreography
+     Slow 5-Layer Bloom + Interactive Glacial Particle Portrait Engine
      ======================================================================== */
   const bannerLayers = bannerStage
     ? Array.from(bannerStage.querySelectorAll(".banner-layer")).map((el) => ({
@@ -665,30 +667,45 @@
       }))
     : [];
 
-  let isExploded = false;
+  let bannerMode = "particle";
+  let bannerInView = false;
+  let bannerRevealed = false;
   let pointerNx = 0;
   let pointerNy = 0;
-  let scrollProgress = 0;
+  let targetScrollProgress = 0;
+  let smoothScrollProgress = 0;
   let layerRafId = 0;
 
-  function applyLayerParallax() {
-    layerRafId = 0;
-    if (!bannerStage || prefersReducedMotion.matches || isExploded) return;
+  /* Smooth damped scroll parallax for 5 Layers mode */
+  function tickLayerParallax() {
+    if (!bannerStage || prefersReducedMotion.matches || bannerMode !== "layers") {
+      layerRafId = 0;
+      return;
+    }
+
+    smoothScrollProgress += (targetScrollProgress - smoothScrollProgress) * 0.08;
+    const settling = Math.abs(targetScrollProgress - smoothScrollProgress) > 0.002;
 
     bannerLayers.forEach(({ img, depth }) => {
       if (!img) return;
-      const scrollShiftY = scrollProgress * depth * 32;
-      const scrollShiftX = scrollProgress * depth * 12;
-      const ptrX = pointerNx * depth * -24;
-      const ptrY = pointerNy * depth * -24;
+      const scrollShiftY = smoothScrollProgress * depth * 30;
+      const scrollShiftX = smoothScrollProgress * depth * 10;
+      const ptrX = pointerNx * depth * -22;
+      const ptrY = pointerNy * depth * -22;
       img.style.setProperty("--lx", (scrollShiftX + ptrX).toFixed(2) + "px");
       img.style.setProperty("--ly", (scrollShiftY + ptrY).toFixed(2) + "px");
     });
+
+    if (settling) {
+      layerRafId = window.requestAnimationFrame(tickLayerParallax);
+    } else {
+      layerRafId = 0;
+    }
   }
 
   function scheduleLayerUpdate() {
-    if (!layerRafId) {
-      layerRafId = window.requestAnimationFrame(applyLayerParallax);
+    if (!layerRafId && bannerMode === "layers" && !prefersReducedMotion.matches) {
+      layerRafId = window.requestAnimationFrame(tickLayerParallax);
     }
   }
 
@@ -698,70 +715,450 @@
     const vh = window.innerHeight || 800;
     const center = rect.top + rect.height * 0.5;
     const raw = (center - vh * 0.5) / (vh * 0.65);
-    scrollProgress = Math.max(-1, Math.min(1, raw));
+    targetScrollProgress = Math.max(-1, Math.min(1, raw));
     scheduleLayerUpdate();
   }
 
-  if (bannerStage) {
-    if ("IntersectionObserver" in window && !prefersReducedMotion.matches) {
-      const bannerObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              bannerStage.classList.add("is-layered-in");
-              computeScrollProgress();
-            }
-          });
-        },
-        { threshold: 0.28 }
-      );
-      bannerObserver.observe(bannerStage);
-      window.addEventListener("scroll", computeScrollProgress, { passive: true });
-      window.addEventListener("resize", computeScrollProgress, { passive: true });
-    } else {
-      bannerStage.classList.add("is-layered-in");
+  /* ---- Interactive Glacial Particle Portrait (sampled from real 5 layers) ---- */
+  const pCtx = particleCanvas ? particleCanvas.getContext("2d") : null;
+  let particles = [];
+  let particleReady = false;
+  let particleRafId = 0;
+  let particleStartTime = 0;
+  let canvasSize = 420;
+  let canvasDpr = 1;
+  const pPointer = { x: -9999, y: -9999, active: false };
+
+  function loadImageAsset(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.decoding = "async";
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = src;
+    });
+  }
+
+  function scatterParticle(p) {
+    /* Layer-directional slow glacial origin points */
+    const angle = Math.random() * Math.PI * 2;
+    const spread = canvasSize * (0.28 + Math.random() * 0.42);
+    let ox = p.tx + Math.cos(angle) * spread;
+    let oy = p.ty + Math.sin(angle) * spread;
+
+    if (p.layer === 1) {
+      /* Top-right Lycoris drifts in from top-right */
+      ox = p.tx + canvasSize * (0.18 + Math.random() * 0.25);
+      oy = p.ty - canvasSize * (0.16 + Math.random() * 0.24);
+    } else if (p.layer === 2) {
+      /* Bottom-left Lycoris drifts in from bottom-left */
+      ox = p.tx - canvasSize * (0.18 + Math.random() * 0.25);
+      oy = p.ty + canvasSize * (0.16 + Math.random() * 0.24);
+    } else if (p.layer === 3) {
+      /* Floating petals swirl down gently from upper drift */
+      ox = p.tx + (Math.random() - 0.5) * canvasSize * 0.45;
+      oy = p.ty - canvasSize * (0.22 + Math.random() * 0.28);
+    } else if (p.layer === 4) {
+      /* Caleb Nguyen lettering rises calmly from subtle vertical frost */
+      ox = p.tx + (Math.random() - 0.5) * canvasSize * 0.14;
+      oy = p.ty + canvasSize * (0.08 + Math.random() * 0.16);
+    }
+
+    p.x = ox;
+    p.y = oy;
+    p.vx = 0;
+    p.vy = 0;
+  }
+
+  function resizeParticleCanvas() {
+    if (!particleCanvas || !bannerPlate) return;
+    const rect = bannerPlate.getBoundingClientRect();
+    const nextSize = Math.max(240, Math.round(rect.width || 420));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    if (nextSize !== canvasSize || dpr !== canvasDpr || particleCanvas.width === 0) {
+      const ratio = canvasSize > 0 ? nextSize / canvasSize : 1;
+      canvasSize = nextSize;
+      canvasDpr = dpr;
+      particleCanvas.width = Math.round(canvasSize * dpr);
+      particleCanvas.height = Math.round(canvasSize * dpr);
+      if (pCtx) {
+        pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      if (particles.length > 0 && ratio !== 1) {
+        particles.forEach((p) => {
+          p.tx *= ratio;
+          p.ty *= ratio;
+          p.x *= ratio;
+          p.y *= ratio;
+        });
+      }
     }
   }
 
-  if (replayLayersBtn && bannerStage) {
-    replayLayersBtn.addEventListener("click", () => {
-      if (isExploded && split3dBtn) {
-        isExploded = false;
-        bannerStage.classList.remove("is-exploded");
-        split3dBtn.setAttribute("aria-pressed", "false");
-        if (openAvatarBtn) openAvatarBtn.style.transform = "";
+  async function buildParticlePortrait() {
+    if (!particleCanvas || !pCtx || prefersReducedMotion.matches) {
+      setBannerMode("layers", false);
+      return;
+    }
+
+    resizeParticleCanvas();
+
+    try {
+      const [bgImg, trImg, blImg, petImg, logoImg] = await Promise.all([
+        loadImageAsset("assets/layers/layer-bg.jpg"),
+        loadImageAsset("assets/layers/layer-flower-tr.png"),
+        loadImageAsset("assets/layers/layer-flower-bl.png"),
+        loadImageAsset("assets/layers/layer-petals.png"),
+        loadImageAsset("assets/layers/layer-logo.png"),
+      ]);
+
+      const sampleRes = 156;
+      const off = document.createElement("canvas");
+      off.width = sampleRes;
+      off.height = sampleRes;
+      const oCtx = off.getContext("2d", { willReadFrequently: true });
+      if (!oCtx) throw new Error("No 2D context");
+
+      const built = [];
+      const scale = canvasSize / sampleRes;
+
+      function sampleLayer(img, layerIdx, step, isBg, baseDelay, delaySpan) {
+        oCtx.clearRect(0, 0, sampleRes, sampleRes);
+        oCtx.drawImage(img, 0, 0, sampleRes, sampleRes);
+        const data = oCtx.getImageData(0, 0, sampleRes, sampleRes).data;
+
+        for (let y = 0; y < sampleRes; y += step) {
+          for (let x = 0; x < sampleRes; x += step) {
+            const i = (y * sampleRes + x) * 4;
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+            const a = data[i + 3];
+
+            let alphaNorm = a / 255;
+            if (isBg) {
+              /* Skip empty white paper; sample only the glacial blue mist */
+              const ink = (250 - Math.min(r, g, b)) / 145;
+              if (ink < 0.14) continue;
+              alphaNorm = Math.min(0.82, ink);
+            } else if (layerIdx === 4) {
+              if (a < 90) continue;
+            } else {
+              if (a < 42) continue;
+            }
+
+            /* Dark-mode luminous glacial color vs Light-mode crisp ink color */
+            let dr, dg, db, lr, lg, lb;
+            if (layerIdx === 4) {
+              /* Crisp snow-white lettering on dark, crisp bright white-over-mist or deep ink on light */
+              dr = 248; dg = 252; db = 255;
+              lr = 255; lg = 255; lb = 255;
+            } else {
+              /* Lift spider-lily watercolor blues gracefully on dark canvas */
+              dr = Math.min(255, Math.round(r * 0.82 + 64));
+              dg = Math.min(255, Math.round(g * 0.88 + 62));
+              db = Math.min(255, Math.round(b * 0.96 + 56));
+              lr = Math.max(0, Math.round(r * 0.72));
+              lg = Math.max(0, Math.round(g * 0.76));
+              lb = Math.max(0, Math.round(b * 0.84));
+            }
+
+            const p = {
+              tx: (x + 0.5) * scale,
+              ty: (y + 0.5) * scale,
+              x: 0,
+              y: 0,
+              vx: 0,
+              vy: 0,
+              layer: layerIdx,
+              size: layerIdx === 4 ? (step === 1 ? 2.15 : 2.5) : 1.7 + Math.random() * 1.15,
+              alpha: layerIdx === 4 ? 0.96 : Math.min(0.92, 0.35 + alphaNorm * 0.65),
+              darkColor: `rgba(${dr},${dg},${db},`,
+              lightColor: `rgba(${lr},${lg},${lb},`,
+              delay: baseDelay + Math.random() * delaySpan,
+              phase: Math.random() * Math.PI * 2,
+              driftSpeed: 0.0007 + Math.random() * 0.0006,
+            };
+            scatterParticle(p);
+            built.push(p);
+          }
+        }
       }
+
+      /* Staggered slow wave release: Mist -> Top-Right Flower -> Bottom-Left Flower -> Petals -> Logo */
+      sampleLayer(bgImg, 0, 2, true, 0, 650);
+      sampleLayer(trImg, 1, 2, false, 350, 750);
+      sampleLayer(blImg, 2, 2, false, 700, 750);
+      sampleLayer(petImg, 3, 2, false, 1050, 700);
+      sampleLayer(logoImg, 4, 1, false, 1350, 800);
+
+      particles = built;
+      particleReady = true;
+
+      if (bannerStage) {
+        bannerStage.classList.add("particles-ready");
+      }
+
+      if (bannerInView && bannerMode === "particle") {
+        startParticleLoop(true);
+      } else {
+        /* Draw initial serene frost mist preview frame */
+        renderParticleFrame(performance.now(), false);
+      }
+    } catch (_) {
+      /* Graceful fallback to slow 5-layer mode if canvas sampling is blocked */
+      particleReady = false;
+      setBannerMode("layers", false);
+    }
+  }
+
+  function renderParticleFrame(now, animatePhysics) {
+    if (!pCtx || !particleReady) return;
+    const isLight = getTheme() === "light";
+
+    pCtx.clearRect(0, 0, canvasSize, canvasSize);
+
+    /* Subtle central mist backdrop on Light mode so white Caleb Nguyen letters pop cleanly */
+    if (isLight) {
+      const grad = pCtx.createRadialGradient(
+        canvasSize * 0.5,
+        canvasSize * 0.52,
+        canvasSize * 0.04,
+        canvasSize * 0.5,
+        canvasSize * 0.52,
+        canvasSize * 0.36
+      );
+      grad.addColorStop(0, "rgba(74, 118, 158, 0.42)");
+      grad.addColorStop(0.65, "rgba(116, 158, 194, 0.16)");
+      grad.addColorStop(1, "rgba(244, 248, 252, 0)");
+      pCtx.fillStyle = grad;
+      pCtx.fillRect(0, 0, canvasSize, canvasSize);
+    }
+
+    const elapsed = Math.max(0, now - particleStartTime);
+    const repelRadius = 68;
+    const repelSq = repelRadius * repelRadius;
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      let visAlpha = p.alpha;
+
+      if (animatePhysics) {
+        if (elapsed < p.delay) {
+          /* Gently suspended before this layer's turn */
+          visAlpha = p.alpha * 0.12;
+          p.x += Math.sin(now * p.driftSpeed + p.phase) * 0.12;
+          p.y += Math.cos(now * p.driftSpeed + p.phase) * 0.12;
+        } else {
+          const activeElapsed = elapsed - p.delay;
+          const ramp = Math.min(1, activeElapsed / 900);
+          visAlpha = p.alpha * (0.12 + 0.88 * ramp);
+
+          /* Slow, unhurried glacial attraction toward true pixel home */
+          const breatheX = Math.sin(now * p.driftSpeed + p.phase) * (p.layer === 3 ? 1.5 : 0.45);
+          const breatheY = Math.cos(now * p.driftSpeed + p.phase) * (p.layer === 3 ? 1.5 : 0.45);
+          const dx = p.tx + breatheX - p.x;
+          const dy = p.ty + breatheY - p.y;
+
+          /* Slow ease (0.022) + smooth viscous damping (0.87) */
+          p.vx = (p.vx + dx * 0.022) * 0.87;
+          p.vy = (p.vy + dy * 0.022) * 0.87;
+
+          /* Interactive cursor / finger snow ripple */
+          if (pPointer.active) {
+            const mx = p.x - pPointer.x;
+            const my = p.y - pPointer.y;
+            const distSq = mx * mx + my * my;
+            if (distSq > 0.5 && distSq < repelSq) {
+              const dist = Math.sqrt(distSq);
+              const push = ((repelRadius - dist) / repelRadius) * 2.4;
+              p.vx += (mx / dist) * push;
+              p.vy += (my / dist) * push;
+            }
+          }
+
+          p.x += p.vx;
+          p.y += p.vy;
+        }
+      } else {
+        visAlpha = p.alpha * 0.14;
+      }
+
+      pCtx.fillStyle = (isLight ? p.lightColor : p.darkColor) + visAlpha.toFixed(3) + ")";
+      pCtx.fillRect(p.x - p.size * 0.5, p.y - p.size * 0.5, p.size, p.size);
+    }
+  }
+
+  function particleLoop(now) {
+    if (bannerMode !== "particle" || !bannerInView || !particleReady || prefersReducedMotion.matches) {
+      particleRafId = 0;
+      return;
+    }
+    renderParticleFrame(now, true);
+    particleRafId = window.requestAnimationFrame(particleLoop);
+  }
+
+  function startParticleLoop(resetScatter) {
+    if (!particleReady || prefersReducedMotion.matches) return;
+    if (resetScatter) {
+      particles.forEach(scatterParticle);
+      particleStartTime = performance.now();
+    } else if (particleStartTime === 0) {
+      particleStartTime = performance.now();
+    }
+    if (!particleRafId && bannerInView && bannerMode === "particle") {
+      particleRafId = window.requestAnimationFrame(particleLoop);
+    }
+  }
+
+  function stopParticleLoop() {
+    if (particleRafId) {
+      window.cancelAnimationFrame(particleRafId);
+      particleRafId = 0;
+    }
+  }
+
+  if (particleCanvas) {
+    const updatePointerPos = (clientX, clientY) => {
+      const rect = particleCanvas.getBoundingClientRect();
+      pPointer.x = clientX - rect.left;
+      pPointer.y = clientY - rect.top;
+      pPointer.active = true;
+    };
+
+    particleCanvas.addEventListener("pointermove", (e) => {
+      updatePointerPos(e.clientX, e.clientY);
+    });
+    particleCanvas.addEventListener("pointerdown", (e) => {
+      updatePointerPos(e.clientX, e.clientY);
+    });
+    particleCanvas.addEventListener("pointerleave", () => {
+      pPointer.active = false;
+    });
+    particleCanvas.addEventListener("pointercancel", () => {
+      pPointer.active = false;
+    });
+    particleCanvas.addEventListener(
+      "touchmove",
+      (e) => {
+        if (e.touches && e.touches[0]) {
+          updatePointerPos(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      },
+      { passive: true }
+    );
+    particleCanvas.addEventListener("touchend", () => {
+      pPointer.active = false;
+    });
+  }
+
+  function setBannerMode(nextMode, announce) {
+    if (!bannerStage) return;
+    if (nextMode === "particle" && (!particleReady || prefersReducedMotion.matches)) {
+      if (prefersReducedMotion.matches) nextMode = "layers";
+    }
+    bannerMode = nextMode;
+    bannerStage.setAttribute("data-mode", nextMode);
+    bannerStage.classList.toggle("mode-particle", nextMode === "particle");
+    bannerStage.classList.toggle("is-exploded", nextMode === "split");
+
+    modeBtns.forEach((btn) => {
+      const active = btn.getAttribute("data-banner-mode") === nextMode;
+      btn.setAttribute("aria-pressed", String(active));
+    });
+
+    if (bannerPlate) bannerPlate.style.transform = "";
+
+    if (nextMode === "particle") {
+      bannerStage.classList.add("is-layered-in");
+      if (particleReady) {
+        startParticleLoop(true);
+      }
+      if (announce) showToast("Particle Portrait — swipe or hover to swirl");
+    } else if (nextMode === "layers") {
+      stopParticleLoop();
       bannerStage.classList.remove("is-layered-in");
       void bannerStage.offsetWidth;
       window.requestAnimationFrame(() => {
         bannerStage.classList.add("is-layered-in");
         computeScrollProgress();
       });
-    });
+      if (announce) showToast("5 Layers — slow parallax bloom");
+    } else if (nextMode === "split") {
+      stopParticleLoop();
+      bannerStage.classList.add("is-layered-in");
+      bannerLayers.forEach(({ img }) => {
+        if (img) {
+          img.style.setProperty("--lx", "0px");
+          img.style.setProperty("--ly", "0px");
+        }
+      });
+      if (announce) showToast("3D Split — 5 separated layers");
+    }
   }
 
-  if (split3dBtn && bannerStage) {
-    split3dBtn.addEventListener("click", () => {
-      isExploded = !isExploded;
-      bannerStage.classList.add("is-layered-in");
-      bannerStage.classList.toggle("is-exploded", isExploded);
-      split3dBtn.setAttribute("aria-pressed", String(isExploded));
-      if (openAvatarBtn) openAvatarBtn.style.transform = "";
-      if (isExploded) {
-        bannerLayers.forEach(({ img }) => {
-          if (img) {
-            img.style.setProperty("--lx", "0px");
-            img.style.setProperty("--ly", "0px");
-          }
-        });
-        showToast("3D Split view — 5 layers separated");
+  modeBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const mode = btn.getAttribute("data-banner-mode");
+      if (mode) setBannerMode(mode, true);
+    });
+  });
+
+  if (replayLayersBtn && bannerStage) {
+    replayLayersBtn.addEventListener("click", () => {
+      if (bannerMode === "particle" && particleReady) {
+        startParticleLoop(true);
       } else {
-        computeScrollProgress();
+        setBannerMode("layers", false);
       }
     });
   }
 
-  /* Cursor-Tracking Spotlight & Gentle 3D Art-Plate Tilt */
+  /* Scroll-triggered entrance + pause/resume when off-screen */
+  if (bannerStage) {
+    if ("IntersectionObserver" in window && !prefersReducedMotion.matches) {
+      const bannerObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            bannerInView = entry.isIntersecting;
+            if (entry.isIntersecting) {
+              if (!bannerRevealed) {
+                bannerRevealed = true;
+                bannerStage.classList.add("is-layered-in");
+                if (bannerMode === "particle" && particleReady) {
+                  startParticleLoop(true);
+                }
+              } else if (bannerMode === "particle" && particleReady) {
+                startParticleLoop(false);
+              }
+              computeScrollProgress();
+            } else {
+              stopParticleLoop();
+            }
+          });
+        },
+        { threshold: 0.25 }
+      );
+      bannerObserver.observe(bannerStage);
+      window.addEventListener("scroll", computeScrollProgress, { passive: true });
+      window.addEventListener(
+        "resize",
+        () => {
+          resizeParticleCanvas();
+          computeScrollProgress();
+        },
+        { passive: true }
+      );
+    } else {
+      bannerStage.classList.add("is-layered-in");
+      setBannerMode("layers", false);
+    }
+
+    buildParticlePortrait();
+  }
+
+  /* Cursor-Tracking Spotlight & Gentle 3D Art-Plate Tilt (5 Layers mode) */
   if (hasFinePointer.matches) {
     const spotlightCards = document.querySelectorAll(".spotlight-card");
     spotlightCards.forEach((card) => {
@@ -774,7 +1171,7 @@
       });
     });
 
-    if (openAvatarBtn && !prefersReducedMotion.matches) {
+    if (bannerPlate && !prefersReducedMotion.matches) {
       let targetRx = 0;
       let targetRy = 0;
       let currRx = 0;
@@ -782,17 +1179,17 @@
       let rafId = 0;
 
       function tickTilt() {
-        if (isExploded) {
+        if (bannerMode !== "layers") {
           rafId = 0;
           return;
         }
-        currRx += (targetRx - currRx) * 0.16;
-        currRy += (targetRy - currRy) * 0.16;
+        currRx += (targetRx - currRx) * 0.1;
+        currRy += (targetRy - currRy) * 0.1;
 
         if (Math.abs(targetRx - currRx) < 0.02 && Math.abs(targetRy - currRy) < 0.02) {
           currRx = targetRx;
           currRy = targetRy;
-          openAvatarBtn.style.transform =
+          bannerPlate.style.transform =
             currRx === 0 && currRy === 0
               ? ""
               : `rotateX(${currRx.toFixed(2)}deg) rotateY(${currRy.toFixed(2)}deg)`;
@@ -800,22 +1197,22 @@
           return;
         }
 
-        openAvatarBtn.style.transform = `rotateX(${currRx.toFixed(2)}deg) rotateY(${currRy.toFixed(2)}deg)`;
+        bannerPlate.style.transform = `rotateX(${currRx.toFixed(2)}deg) rotateY(${currRy.toFixed(2)}deg)`;
         rafId = window.requestAnimationFrame(tickTilt);
       }
 
-      openAvatarBtn.addEventListener("pointermove", (e) => {
-        if (isExploded) return;
-        const rect = openAvatarBtn.getBoundingClientRect();
+      bannerPlate.addEventListener("pointermove", (e) => {
+        if (bannerMode !== "layers") return;
+        const rect = bannerPlate.getBoundingClientRect();
         pointerNx = (e.clientX - rect.left) / rect.width - 0.5;
         pointerNy = (e.clientY - rect.top) / rect.height - 0.5;
-        targetRx = -pointerNy * 8;
-        targetRy = pointerNx * 8;
+        targetRx = -pointerNy * 7;
+        targetRy = pointerNx * 7;
         scheduleLayerUpdate();
         if (!rafId) rafId = window.requestAnimationFrame(tickTilt);
       });
 
-      openAvatarBtn.addEventListener("pointerleave", () => {
+      bannerPlate.addEventListener("pointerleave", () => {
         pointerNx = 0;
         pointerNy = 0;
         targetRx = 0;

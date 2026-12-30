@@ -200,21 +200,14 @@
             </div>
           </div>
 
-          <!-- Centerpiece 5-Layer Scroll-Reactive Art Plate -->
-          <figure class="art-stage" id="banner-stage">
+          <!-- Centerpiece Particle Portrait & 5-Layer Scroll-Reactive Banner -->
+          <figure class="art-stage mode-particle" id="banner-stage" data-mode="particle">
             <div class="crop-mark crop-tl" aria-hidden="true"></div>
             <div class="crop-mark crop-tr" aria-hidden="true"></div>
             <div class="crop-mark crop-bl" aria-hidden="true"></div>
             <div class="crop-mark crop-br" aria-hidden="true"></div>
 
-            <button
-              type="button"
-              class="art-plate spotlight-card"
-              id="open-avatar"
-              aria-label="Inspect full resolution CaLeb Nguy3N multi-layer spider-lily banner"
-              aria-haspopup="dialog"
-              aria-controls="avatar-dialog"
-            >
+            <div class="art-plate spotlight-card" id="banner-plate">
               <span class="layer-stack" aria-hidden="true">
                 <span class="banner-layer layer-bg" data-depth="0.14" data-z="0">
                   <img
@@ -269,10 +262,25 @@
                   />
                 </span>
               </span>
-              <span class="sr-only">CaLeb Nguy3N glacial blue spider-lily multi-layer banner artwork</span>
+
+              <canvas
+                id="particle-canvas"
+                class="particle-canvas"
+                aria-label="Interactive particle portrait of CaLeb Nguy3N glacial spider-lily banner"
+                role="img"
+              ></canvas>
+
               <span class="art-sheen" aria-hidden="true"></span>
-              <span class="art-expand-badge" aria-hidden="true">
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+
+              <button
+                type="button"
+                class="art-expand-badge"
+                id="open-avatar"
+                aria-label="Inspect full resolution CaLeb Nguy3N spider-lily artwork"
+                aria-haspopup="dialog"
+                aria-controls="avatar-dialog"
+              >
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path
                     d="M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5 9.25 6.75M2.5 13.5l4.25-4.25"
                     stroke="currentColor"
@@ -282,30 +290,44 @@
                   />
                 </svg>
                 <span>Inspect</span>
-              </span>
-            </button>
+              </button>
+            </div>
 
             <figcaption class="art-caption">
-              <span translate="no">5 Layers · Glacial Lycoris</span>
-              <span class="art-layer-tools">
+              <div class="art-mode-group" role="group" aria-label="Banner visual mode">
                 <button
                   type="button"
-                  class="layer-tool-btn"
-                  id="replay-layers"
-                  aria-label="Replay banner layer entrance animation"
+                  class="layer-tool-btn banner-mode-btn"
+                  data-banner-mode="particle"
+                  aria-pressed="true"
                 >
-                  Replay
+                  Particle
                 </button>
                 <button
                   type="button"
-                  class="layer-tool-btn"
-                  id="toggle-split-3d"
+                  class="layer-tool-btn banner-mode-btn"
+                  data-banner-mode="layers"
                   aria-pressed="false"
-                  aria-label="Toggle 3D exploded layer view"
+                >
+                  5 Layers
+                </button>
+                <button
+                  type="button"
+                  class="layer-tool-btn banner-mode-btn"
+                  data-banner-mode="split"
+                  aria-pressed="false"
                 >
                   3D Split
                 </button>
-              </span>
+              </div>
+              <button
+                type="button"
+                class="layer-tool-btn"
+                id="replay-layers"
+                aria-label="Replay banner entrance animation"
+              >
+                Replay
+              </button>
             </figcaption>
           </figure>
         </div>
