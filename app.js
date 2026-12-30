@@ -29,9 +29,10 @@
   const closeAvatarBtn = document.getElementById("close-avatar");
   const bannerStage = document.getElementById("banner-stage");
   const bannerPlate = document.getElementById("banner-plate");
-  const particleCanvas = document.getElementById("particle-canvas");
   const replayLayersBtn = document.getElementById("replay-layers");
-  const modeBtns = Array.from(document.querySelectorAll(".banner-mode-btn"));
+  const split3dBtn = document.getElementById("toggle-split-3d");
+  const bgBlurOrb = document.getElementById("cursor-blur-orb");
+  const bgCanvas = document.getElementById("antigravity-canvas");
 
   /* GitHub Elements */
   const ghSyncStatus = document.getElementById("gh-sync-status");
@@ -657,7 +658,187 @@
   fetchGitHubData(false);
 
   /* ========================================================================
-     Slow 5-Layer Bloom + Interactive Glacial Particle Portrait Engine
+     Antigravity-Style Interactive Ambient Dark Backdrop
+     (Smooth Cursor Blur Aura + Weightless Floating Particle Swarm)
+     ======================================================================== */
+  if (bgCanvas && !prefersReducedMotion.matches) {
+    const ctx = bgCanvas.getContext("2d");
+    if (ctx) {
+      let vw = window.innerWidth || 800;
+      let vh = window.innerHeight || 800;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const pointer = {
+        tx: vw * 0.5,
+        ty: vh * 0.35,
+        x: vw * 0.5,
+        y: vh * 0.35,
+        active: false,
+      };
+
+      const dotCount = Math.min(105, Math.max(54, Math.round((vw * vh) / 14000)));
+      const dots = [];
+
+      function createDot() {
+        const hueTone = Math.random();
+        return {
+          x: Math.random() * vw,
+          y: Math.random() * vh,
+          vx: (Math.random() - 0.5) * 0.32,
+          vy: (Math.random() - 0.5) * 0.32,
+          baseVx: (Math.random() - 0.5) * 0.28,
+          baseVy: -0.08 - Math.random() * 0.22,
+          r: 1.1 + Math.random() * 1.9,
+          alpha: 0.2 + Math.random() * 0.45,
+          orbitDir: Math.random() < 0.5 ? 1 : -1,
+          phase: Math.random() * Math.PI * 2,
+          bright: hueTone > 0.72,
+        };
+      }
+
+      function resizeBg() {
+        vw = window.innerWidth || 800;
+        vh = window.innerHeight || 800;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        bgCanvas.width = Math.round(vw * dpr);
+        bgCanvas.height = Math.round(vh * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      resizeBg();
+      for (let i = 0; i < dotCount; i++) {
+        dots.push(createDot());
+      }
+
+      window.addEventListener("resize", resizeBg, { passive: true });
+
+      const setPointer = (x, y) => {
+        pointer.tx = x;
+        pointer.ty = y;
+        pointer.active = true;
+      };
+
+      window.addEventListener(
+        "pointermove",
+        (e) => setPointer(e.clientX, e.clientY),
+        { passive: true }
+      );
+      window.addEventListener(
+        "touchmove",
+        (e) => {
+          if (e.touches && e.touches[0]) {
+            setPointer(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        },
+        { passive: true }
+      );
+      window.addEventListener(
+        "pointerleave",
+        () => {
+          pointer.active = false;
+        },
+        { passive: true }
+      );
+
+      let bgRaf = 0;
+
+      function tickAntigravity(now) {
+        bgRaf = 0;
+        if (document.hidden) return;
+
+        /* Idle gentle figure-eight drift when pointer isn't active */
+        if (!pointer.active) {
+          pointer.tx = vw * (0.5 + Math.sin(now * 0.00028) * 0.22);
+          pointer.ty = vh * (0.38 + Math.cos(now * 0.00022) * 0.16);
+        }
+
+        pointer.x += (pointer.tx - pointer.x) * 0.065;
+        pointer.y += (pointer.ty - pointer.y) * 0.065;
+
+        if (bgBlurOrb) {
+          bgBlurOrb.style.transform = `translate3d(${pointer.x.toFixed(1)}px, ${pointer.y.toFixed(1)}px, 0) translate3d(-50%, -50%, 0)`;
+        }
+
+        ctx.clearRect(0, 0, vw, vh);
+        const isLight = getTheme() === "light";
+        const attractRadius = 210;
+        const linkRadius = 115;
+
+        for (let i = 0; i < dots.length; i++) {
+          const d = dots[i];
+          const dx = pointer.x - d.x;
+          const dy = pointer.y - d.y;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist < attractRadius && dist > 1) {
+            const falloff = 1 - dist / attractRadius;
+            /* Gentle Antigravity orbital pull around cursor (no clumping into 1 dot) */
+            const radial = dist > 46 ? 0.055 * falloff : -0.08 * falloff;
+            const tangent = 0.065 * falloff * d.orbitDir;
+            const nx = dx / dist;
+            const ny = dy / dist;
+            d.vx += nx * radial - ny * tangent;
+            d.vy += ny * radial + nx * tangent;
+          }
+
+          /* Return gently toward calm weightless upward drift */
+          d.vx += (d.baseVx - d.vx) * 0.025;
+          d.vy += (d.baseVy - d.vy) * 0.025;
+
+          d.x += d.vx;
+          d.y += d.vy;
+
+          /* Seamless screen wrap */
+          if (d.x < -20) d.x = vw + 20;
+          if (d.x > vw + 20) d.x = -20;
+          if (d.y < -20) d.y = vh + 20;
+          if (d.y > vh + 20) d.y = -20;
+
+          const nearBoost = dist < attractRadius ? (1 - dist / attractRadius) * 0.45 : 0;
+          const a = Math.min(0.9, d.alpha + nearBoost);
+
+          if (dist < linkRadius && pointer.active) {
+            const lineAlpha = (1 - dist / linkRadius) * (isLight ? 0.14 : 0.22);
+            ctx.strokeStyle = isLight
+              ? `rgba(38, 97, 140, ${lineAlpha.toFixed(3)})`
+              : `rgba(134, 188, 224, ${lineAlpha.toFixed(3)})`;
+            ctx.lineWidth = 0.8;
+            ctx.beginPath();
+            ctx.moveTo(d.x, d.y);
+            ctx.lineTo(pointer.x, pointer.y);
+            ctx.stroke();
+          }
+
+          if (isLight) {
+            ctx.fillStyle = d.bright
+              ? `rgba(38, 97, 140, ${(a * 0.55).toFixed(3)})`
+              : `rgba(82, 114, 146, ${(a * 0.42).toFixed(3)})`;
+          } else {
+            ctx.fillStyle = d.bright
+              ? `rgba(218, 238, 255, ${a.toFixed(3)})`
+              : `rgba(134, 188, 224, ${(a * 0.85).toFixed(3)})`;
+          }
+
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r + nearBoost * 1.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        bgRaf = window.requestAnimationFrame(tickAntigravity);
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && !bgRaf) {
+          bgRaf = window.requestAnimationFrame(tickAntigravity);
+        }
+      });
+
+      bgRaf = window.requestAnimationFrame(tickAntigravity);
+    }
+  }
+
+  /* ========================================================================
+     Slow 5-Layer Banner Choreography — Re-triggers EVERY Time You Scroll To It
      ======================================================================== */
   const bannerLayers = bannerStage
     ? Array.from(bannerStage.querySelectorAll(".banner-layer")).map((el) => ({
@@ -667,18 +848,15 @@
       }))
     : [];
 
-  let bannerMode = "particle";
-  let bannerInView = false;
-  let bannerRevealed = false;
+  let isExploded = false;
   let pointerNx = 0;
   let pointerNy = 0;
   let targetScrollProgress = 0;
   let smoothScrollProgress = 0;
   let layerRafId = 0;
 
-  /* Smooth damped scroll parallax for 5 Layers mode */
   function tickLayerParallax() {
-    if (!bannerStage || prefersReducedMotion.matches || bannerMode !== "layers") {
+    if (!bannerStage || prefersReducedMotion.matches || isExploded) {
       layerRafId = 0;
       return;
     }
@@ -704,7 +882,7 @@
   }
 
   function scheduleLayerUpdate() {
-    if (!layerRafId && bannerMode === "layers" && !prefersReducedMotion.matches) {
+    if (!layerRafId && !isExploded && !prefersReducedMotion.matches) {
       layerRafId = window.requestAnimationFrame(tickLayerParallax);
     }
   }
@@ -719,446 +897,70 @@
     scheduleLayerUpdate();
   }
 
-  /* ---- Interactive Glacial Particle Portrait (sampled from real 5 layers) ---- */
-  const pCtx = particleCanvas ? particleCanvas.getContext("2d") : null;
-  let particles = [];
-  let particleReady = false;
-  let particleRafId = 0;
-  let particleStartTime = 0;
-  let canvasSize = 420;
-  let canvasDpr = 1;
-  const pPointer = { x: -9999, y: -9999, active: false };
-
-  function loadImageAsset(src) {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.decoding = "async";
-      img.onload = () => resolve(img);
-      img.onerror = reject;
-      img.src = src;
-    });
-  }
-
-  function scatterParticle(p) {
-    /* Layer-directional slow glacial origin points */
-    const angle = Math.random() * Math.PI * 2;
-    const spread = canvasSize * (0.28 + Math.random() * 0.42);
-    let ox = p.tx + Math.cos(angle) * spread;
-    let oy = p.ty + Math.sin(angle) * spread;
-
-    if (p.layer === 1) {
-      /* Top-right Lycoris drifts in from top-right */
-      ox = p.tx + canvasSize * (0.18 + Math.random() * 0.25);
-      oy = p.ty - canvasSize * (0.16 + Math.random() * 0.24);
-    } else if (p.layer === 2) {
-      /* Bottom-left Lycoris drifts in from bottom-left */
-      ox = p.tx - canvasSize * (0.18 + Math.random() * 0.25);
-      oy = p.ty + canvasSize * (0.16 + Math.random() * 0.24);
-    } else if (p.layer === 3) {
-      /* Floating petals swirl down gently from upper drift */
-      ox = p.tx + (Math.random() - 0.5) * canvasSize * 0.45;
-      oy = p.ty - canvasSize * (0.22 + Math.random() * 0.28);
-    } else if (p.layer === 4) {
-      /* Caleb Nguyen lettering rises calmly from subtle vertical frost */
-      ox = p.tx + (Math.random() - 0.5) * canvasSize * 0.14;
-      oy = p.ty + canvasSize * (0.08 + Math.random() * 0.16);
-    }
-
-    p.x = ox;
-    p.y = oy;
-    p.vx = 0;
-    p.vy = 0;
-  }
-
-  function resizeParticleCanvas() {
-    if (!particleCanvas || !bannerPlate) return;
-    const rect = bannerPlate.getBoundingClientRect();
-    const nextSize = Math.max(240, Math.round(rect.width || 420));
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    if (nextSize !== canvasSize || dpr !== canvasDpr || particleCanvas.width === 0) {
-      const ratio = canvasSize > 0 ? nextSize / canvasSize : 1;
-      canvasSize = nextSize;
-      canvasDpr = dpr;
-      particleCanvas.width = Math.round(canvasSize * dpr);
-      particleCanvas.height = Math.round(canvasSize * dpr);
-      if (pCtx) {
-        pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-      if (particles.length > 0 && ratio !== 1) {
-        particles.forEach((p) => {
-          p.tx *= ratio;
-          p.ty *= ratio;
-          p.x *= ratio;
-          p.y *= ratio;
-        });
-      }
-    }
-  }
-
-  async function buildParticlePortrait() {
-    if (!particleCanvas || !pCtx || prefersReducedMotion.matches) {
-      setBannerMode("layers", false);
-      return;
-    }
-
-    resizeParticleCanvas();
-
-    try {
-      const [bgImg, trImg, blImg, petImg, logoImg] = await Promise.all([
-        loadImageAsset("assets/layers/layer-bg.jpg"),
-        loadImageAsset("assets/layers/layer-flower-tr.png"),
-        loadImageAsset("assets/layers/layer-flower-bl.png"),
-        loadImageAsset("assets/layers/layer-petals.png"),
-        loadImageAsset("assets/layers/layer-logo.png"),
-      ]);
-
-      const sampleRes = 156;
-      const off = document.createElement("canvas");
-      off.width = sampleRes;
-      off.height = sampleRes;
-      const oCtx = off.getContext("2d", { willReadFrequently: true });
-      if (!oCtx) throw new Error("No 2D context");
-
-      const built = [];
-      const scale = canvasSize / sampleRes;
-
-      function sampleLayer(img, layerIdx, step, isBg, baseDelay, delaySpan) {
-        oCtx.clearRect(0, 0, sampleRes, sampleRes);
-        oCtx.drawImage(img, 0, 0, sampleRes, sampleRes);
-        const data = oCtx.getImageData(0, 0, sampleRes, sampleRes).data;
-
-        for (let y = 0; y < sampleRes; y += step) {
-          for (let x = 0; x < sampleRes; x += step) {
-            const i = (y * sampleRes + x) * 4;
-            const r = data[i];
-            const g = data[i + 1];
-            const b = data[i + 2];
-            const a = data[i + 3];
-
-            let alphaNorm = a / 255;
-            if (isBg) {
-              /* Skip empty white paper; sample only the glacial blue mist */
-              const ink = (250 - Math.min(r, g, b)) / 145;
-              if (ink < 0.14) continue;
-              alphaNorm = Math.min(0.82, ink);
-            } else if (layerIdx === 4) {
-              if (a < 90) continue;
+  if (bannerStage) {
+    if ("IntersectionObserver" in window && !prefersReducedMotion.matches) {
+      /* Re-triggers the 5-layer entrance EVERY time the user scrolls to the banner */
+      const bannerObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (isExploded) return;
+            if (entry.isIntersecting) {
+              bannerStage.classList.add("is-layered-in");
+              computeScrollProgress();
             } else {
-              if (a < 42) continue;
+              bannerStage.classList.remove("is-layered-in");
             }
-
-            /* Dark-mode luminous glacial color vs Light-mode crisp ink color */
-            let dr, dg, db, lr, lg, lb;
-            if (layerIdx === 4) {
-              /* Crisp snow-white lettering on dark, crisp bright white-over-mist or deep ink on light */
-              dr = 248; dg = 252; db = 255;
-              lr = 255; lg = 255; lb = 255;
-            } else {
-              /* Lift spider-lily watercolor blues gracefully on dark canvas */
-              dr = Math.min(255, Math.round(r * 0.82 + 64));
-              dg = Math.min(255, Math.round(g * 0.88 + 62));
-              db = Math.min(255, Math.round(b * 0.96 + 56));
-              lr = Math.max(0, Math.round(r * 0.72));
-              lg = Math.max(0, Math.round(g * 0.76));
-              lb = Math.max(0, Math.round(b * 0.84));
-            }
-
-            const p = {
-              tx: (x + 0.5) * scale,
-              ty: (y + 0.5) * scale,
-              x: 0,
-              y: 0,
-              vx: 0,
-              vy: 0,
-              layer: layerIdx,
-              size: layerIdx === 4 ? (step === 1 ? 2.15 : 2.5) : 1.7 + Math.random() * 1.15,
-              alpha: layerIdx === 4 ? 0.96 : Math.min(0.92, 0.35 + alphaNorm * 0.65),
-              darkColor: `rgba(${dr},${dg},${db},`,
-              lightColor: `rgba(${lr},${lg},${lb},`,
-              delay: baseDelay + Math.random() * delaySpan,
-              phase: Math.random() * Math.PI * 2,
-              driftSpeed: 0.0007 + Math.random() * 0.0006,
-            };
-            scatterParticle(p);
-            built.push(p);
-          }
-        }
-      }
-
-      /* Staggered slow wave release: Mist -> Top-Right Flower -> Bottom-Left Flower -> Petals -> Logo */
-      sampleLayer(bgImg, 0, 2, true, 0, 650);
-      sampleLayer(trImg, 1, 2, false, 350, 750);
-      sampleLayer(blImg, 2, 2, false, 700, 750);
-      sampleLayer(petImg, 3, 2, false, 1050, 700);
-      sampleLayer(logoImg, 4, 1, false, 1350, 800);
-
-      particles = built;
-      particleReady = true;
-
-      if (bannerStage) {
-        bannerStage.classList.add("particles-ready");
-      }
-
-      if (bannerInView && bannerMode === "particle") {
-        startParticleLoop(true);
-      } else {
-        /* Draw initial serene frost mist preview frame */
-        renderParticleFrame(performance.now(), false);
-      }
-    } catch (_) {
-      /* Graceful fallback to slow 5-layer mode if canvas sampling is blocked */
-      particleReady = false;
-      setBannerMode("layers", false);
-    }
-  }
-
-  function renderParticleFrame(now, animatePhysics) {
-    if (!pCtx || !particleReady) return;
-    const isLight = getTheme() === "light";
-
-    pCtx.clearRect(0, 0, canvasSize, canvasSize);
-
-    /* Subtle central mist backdrop on Light mode so white Caleb Nguyen letters pop cleanly */
-    if (isLight) {
-      const grad = pCtx.createRadialGradient(
-        canvasSize * 0.5,
-        canvasSize * 0.52,
-        canvasSize * 0.04,
-        canvasSize * 0.5,
-        canvasSize * 0.52,
-        canvasSize * 0.36
+          });
+        },
+        { threshold: 0.22 }
       );
-      grad.addColorStop(0, "rgba(74, 118, 158, 0.42)");
-      grad.addColorStop(0.65, "rgba(116, 158, 194, 0.16)");
-      grad.addColorStop(1, "rgba(244, 248, 252, 0)");
-      pCtx.fillStyle = grad;
-      pCtx.fillRect(0, 0, canvasSize, canvasSize);
-    }
-
-    const elapsed = Math.max(0, now - particleStartTime);
-    const repelRadius = 68;
-    const repelSq = repelRadius * repelRadius;
-
-    for (let i = 0; i < particles.length; i++) {
-      const p = particles[i];
-      let visAlpha = p.alpha;
-
-      if (animatePhysics) {
-        if (elapsed < p.delay) {
-          /* Gently suspended before this layer's turn */
-          visAlpha = p.alpha * 0.12;
-          p.x += Math.sin(now * p.driftSpeed + p.phase) * 0.12;
-          p.y += Math.cos(now * p.driftSpeed + p.phase) * 0.12;
-        } else {
-          const activeElapsed = elapsed - p.delay;
-          const ramp = Math.min(1, activeElapsed / 900);
-          visAlpha = p.alpha * (0.12 + 0.88 * ramp);
-
-          /* Slow, unhurried glacial attraction toward true pixel home */
-          const breatheX = Math.sin(now * p.driftSpeed + p.phase) * (p.layer === 3 ? 1.5 : 0.45);
-          const breatheY = Math.cos(now * p.driftSpeed + p.phase) * (p.layer === 3 ? 1.5 : 0.45);
-          const dx = p.tx + breatheX - p.x;
-          const dy = p.ty + breatheY - p.y;
-
-          /* Slow ease (0.022) + smooth viscous damping (0.87) */
-          p.vx = (p.vx + dx * 0.022) * 0.87;
-          p.vy = (p.vy + dy * 0.022) * 0.87;
-
-          /* Interactive cursor / finger snow ripple */
-          if (pPointer.active) {
-            const mx = p.x - pPointer.x;
-            const my = p.y - pPointer.y;
-            const distSq = mx * mx + my * my;
-            if (distSq > 0.5 && distSq < repelSq) {
-              const dist = Math.sqrt(distSq);
-              const push = ((repelRadius - dist) / repelRadius) * 2.4;
-              p.vx += (mx / dist) * push;
-              p.vy += (my / dist) * push;
-            }
-          }
-
-          p.x += p.vx;
-          p.y += p.vy;
-        }
-      } else {
-        visAlpha = p.alpha * 0.14;
-      }
-
-      pCtx.fillStyle = (isLight ? p.lightColor : p.darkColor) + visAlpha.toFixed(3) + ")";
-      pCtx.fillRect(p.x - p.size * 0.5, p.y - p.size * 0.5, p.size, p.size);
-    }
-  }
-
-  function particleLoop(now) {
-    if (bannerMode !== "particle" || !bannerInView || !particleReady || prefersReducedMotion.matches) {
-      particleRafId = 0;
-      return;
-    }
-    renderParticleFrame(now, true);
-    particleRafId = window.requestAnimationFrame(particleLoop);
-  }
-
-  function startParticleLoop(resetScatter) {
-    if (!particleReady || prefersReducedMotion.matches) return;
-    if (resetScatter) {
-      particles.forEach(scatterParticle);
-      particleStartTime = performance.now();
-    } else if (particleStartTime === 0) {
-      particleStartTime = performance.now();
-    }
-    if (!particleRafId && bannerInView && bannerMode === "particle") {
-      particleRafId = window.requestAnimationFrame(particleLoop);
-    }
-  }
-
-  function stopParticleLoop() {
-    if (particleRafId) {
-      window.cancelAnimationFrame(particleRafId);
-      particleRafId = 0;
-    }
-  }
-
-  if (particleCanvas) {
-    const updatePointerPos = (clientX, clientY) => {
-      const rect = particleCanvas.getBoundingClientRect();
-      pPointer.x = clientX - rect.left;
-      pPointer.y = clientY - rect.top;
-      pPointer.active = true;
-    };
-
-    particleCanvas.addEventListener("pointermove", (e) => {
-      updatePointerPos(e.clientX, e.clientY);
-    });
-    particleCanvas.addEventListener("pointerdown", (e) => {
-      updatePointerPos(e.clientX, e.clientY);
-    });
-    particleCanvas.addEventListener("pointerleave", () => {
-      pPointer.active = false;
-    });
-    particleCanvas.addEventListener("pointercancel", () => {
-      pPointer.active = false;
-    });
-    particleCanvas.addEventListener(
-      "touchmove",
-      (e) => {
-        if (e.touches && e.touches[0]) {
-          updatePointerPos(e.touches[0].clientX, e.touches[0].clientY);
-        }
-      },
-      { passive: true }
-    );
-    particleCanvas.addEventListener("touchend", () => {
-      pPointer.active = false;
-    });
-  }
-
-  function setBannerMode(nextMode, announce) {
-    if (!bannerStage) return;
-    if (nextMode === "particle" && (!particleReady || prefersReducedMotion.matches)) {
-      if (prefersReducedMotion.matches) nextMode = "layers";
-    }
-    bannerMode = nextMode;
-    bannerStage.setAttribute("data-mode", nextMode);
-    bannerStage.classList.toggle("mode-particle", nextMode === "particle");
-    bannerStage.classList.toggle("is-exploded", nextMode === "split");
-
-    modeBtns.forEach((btn) => {
-      const active = btn.getAttribute("data-banner-mode") === nextMode;
-      btn.setAttribute("aria-pressed", String(active));
-    });
-
-    if (bannerPlate) bannerPlate.style.transform = "";
-
-    if (nextMode === "particle") {
+      bannerObserver.observe(bannerStage);
+      window.addEventListener("scroll", computeScrollProgress, { passive: true });
+      window.addEventListener("resize", computeScrollProgress, { passive: true });
+    } else {
       bannerStage.classList.add("is-layered-in");
-      if (particleReady) {
-        startParticleLoop(true);
+    }
+  }
+
+  if (replayLayersBtn && bannerStage) {
+    replayLayersBtn.addEventListener("click", () => {
+      if (isExploded && split3dBtn) {
+        isExploded = false;
+        bannerStage.classList.remove("is-exploded");
+        split3dBtn.setAttribute("aria-pressed", "false");
+        if (bannerPlate) bannerPlate.style.transform = "";
       }
-      if (announce) showToast("Particle Portrait — swipe or hover to swirl");
-    } else if (nextMode === "layers") {
-      stopParticleLoop();
       bannerStage.classList.remove("is-layered-in");
       void bannerStage.offsetWidth;
       window.requestAnimationFrame(() => {
         bannerStage.classList.add("is-layered-in");
         computeScrollProgress();
       });
-      if (announce) showToast("5 Layers — slow parallax bloom");
-    } else if (nextMode === "split") {
-      stopParticleLoop();
-      bannerStage.classList.add("is-layered-in");
-      bannerLayers.forEach(({ img }) => {
-        if (img) {
-          img.style.setProperty("--lx", "0px");
-          img.style.setProperty("--ly", "0px");
-        }
-      });
-      if (announce) showToast("3D Split — 5 separated layers");
-    }
+    });
   }
 
-  modeBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const mode = btn.getAttribute("data-banner-mode");
-      if (mode) setBannerMode(mode, true);
-    });
-  });
-
-  if (replayLayersBtn && bannerStage) {
-    replayLayersBtn.addEventListener("click", () => {
-      if (bannerMode === "particle" && particleReady) {
-        startParticleLoop(true);
+  if (split3dBtn && bannerStage) {
+    split3dBtn.addEventListener("click", () => {
+      isExploded = !isExploded;
+      bannerStage.classList.add("is-layered-in");
+      bannerStage.classList.toggle("is-exploded", isExploded);
+      split3dBtn.setAttribute("aria-pressed", String(isExploded));
+      if (bannerPlate) bannerPlate.style.transform = "";
+      if (isExploded) {
+        bannerLayers.forEach(({ img }) => {
+          if (img) {
+            img.style.setProperty("--lx", "0px");
+            img.style.setProperty("--ly", "0px");
+          }
+        });
+        showToast("3D Split — 5 separated layers");
       } else {
-        setBannerMode("layers", false);
+        computeScrollProgress();
       }
     });
   }
 
-  /* Scroll-triggered entrance + pause/resume when off-screen */
-  if (bannerStage) {
-    if ("IntersectionObserver" in window && !prefersReducedMotion.matches) {
-      const bannerObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            bannerInView = entry.isIntersecting;
-            if (entry.isIntersecting) {
-              if (!bannerRevealed) {
-                bannerRevealed = true;
-                bannerStage.classList.add("is-layered-in");
-                if (bannerMode === "particle" && particleReady) {
-                  startParticleLoop(true);
-                }
-              } else if (bannerMode === "particle" && particleReady) {
-                startParticleLoop(false);
-              }
-              computeScrollProgress();
-            } else {
-              stopParticleLoop();
-            }
-          });
-        },
-        { threshold: 0.25 }
-      );
-      bannerObserver.observe(bannerStage);
-      window.addEventListener("scroll", computeScrollProgress, { passive: true });
-      window.addEventListener(
-        "resize",
-        () => {
-          resizeParticleCanvas();
-          computeScrollProgress();
-        },
-        { passive: true }
-      );
-    } else {
-      bannerStage.classList.add("is-layered-in");
-      setBannerMode("layers", false);
-    }
-
-    buildParticlePortrait();
-  }
-
-  /* Cursor-Tracking Spotlight & Gentle 3D Art-Plate Tilt (5 Layers mode) */
+  /* Cursor-Tracking Spotlight & Gentle 3D Art-Plate Tilt */
   if (hasFinePointer.matches) {
     const spotlightCards = document.querySelectorAll(".spotlight-card");
     spotlightCards.forEach((card) => {
@@ -1179,7 +981,7 @@
       let rafId = 0;
 
       function tickTilt() {
-        if (bannerMode !== "layers") {
+        if (isExploded) {
           rafId = 0;
           return;
         }
@@ -1202,7 +1004,7 @@
       }
 
       bannerPlate.addEventListener("pointermove", (e) => {
-        if (bannerMode !== "layers") return;
+        if (isExploded) return;
         const rect = bannerPlate.getBoundingClientRect();
         pointerNx = (e.clientX - rect.left) / rect.width - 0.5;
         pointerNy = (e.clientY - rect.top) / rect.height - 0.5;

@@ -43,6 +43,12 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <!-- Antigravity-Style Interactive Ambient Dark Backdrop (Cursor Blur Aura + Weightless Swarm) -->
+    <div id="bg-ambient" class="bg-ambient" aria-hidden="true">
+      <div id="cursor-blur-orb" class="cursor-blur-orb"></div>
+      <canvas id="antigravity-canvas" class="antigravity-canvas"></canvas>
+    </div>
+
     <a class="skip-link" href="#main">Skip to content</a>
 
     <!-- Translucent Magazine Folio Header -->
@@ -200,8 +206,8 @@
             </div>
           </div>
 
-          <!-- Centerpiece Particle Portrait & 5-Layer Scroll-Reactive Banner -->
-          <figure class="art-stage mode-particle" id="banner-stage" data-mode="particle">
+          <!-- Centerpiece 5-Layer Scroll-Reactive Banner -->
+          <figure class="art-stage" id="banner-stage">
             <div class="crop-mark crop-tl" aria-hidden="true"></div>
             <div class="crop-mark crop-tr" aria-hidden="true"></div>
             <div class="crop-mark crop-bl" aria-hidden="true"></div>
@@ -263,13 +269,7 @@
                 </span>
               </span>
 
-              <canvas
-                id="particle-canvas"
-                class="particle-canvas"
-                aria-label="Interactive particle portrait of CaLeb Nguy3N glacial spider-lily banner"
-                role="img"
-              ></canvas>
-
+              <span class="sr-only">CaLeb Nguy3N glacial blue spider-lily 5-layer banner artwork</span>
               <span class="art-sheen" aria-hidden="true"></span>
 
               <button
@@ -294,40 +294,26 @@
             </div>
 
             <figcaption class="art-caption">
-              <div class="art-mode-group" role="group" aria-label="Banner visual mode">
+              <span translate="no">5 Layers · Glacial Lycoris</span>
+              <span class="art-mode-group">
                 <button
                   type="button"
-                  class="layer-tool-btn banner-mode-btn"
-                  data-banner-mode="particle"
-                  aria-pressed="true"
+                  class="layer-tool-btn"
+                  id="replay-layers"
+                  aria-label="Replay banner 5-layer animation"
                 >
-                  Particle
+                  Replay
                 </button>
                 <button
                   type="button"
-                  class="layer-tool-btn banner-mode-btn"
-                  data-banner-mode="layers"
+                  class="layer-tool-btn"
+                  id="toggle-split-3d"
                   aria-pressed="false"
-                >
-                  5 Layers
-                </button>
-                <button
-                  type="button"
-                  class="layer-tool-btn banner-mode-btn"
-                  data-banner-mode="split"
-                  aria-pressed="false"
+                  aria-label="Toggle 3D exploded 5-layer view"
                 >
                   3D Split
                 </button>
-              </div>
-              <button
-                type="button"
-                class="layer-tool-btn"
-                id="replay-layers"
-                aria-label="Replay banner entrance animation"
-              >
-                Replay
-              </button>
+              </span>
             </figcaption>
           </figure>
         </div>
